@@ -1,0 +1,227 @@
+.gg-how-card {
+  box-sizing: border-box;
+  width: min(560px, calc(100vw - 40px));
+  height: min(520px, calc(100dvh - 48px));
+  max-width: min(560px, calc(100vw - 40px));
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  text-align: left;
+  padding: 32px 36px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.gg-how-card .gg-overlay-title,
+.gg-how-card .gg-overlay-brand {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.gg-how-card .gg-overlay-title {
+  margin-bottom: 6px;
+  font-size: clamp(24px, 4vw, 30px);
+}
+
+.gg-how-progress {
+  flex-shrink: 0;
+  margin: 0 0 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.gg-how-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  animation: gg-how-in 0.22s ease;
+}
+
+@keyframes gg-how-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gg-how-step {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.gg-how-page-title {
+  flex-shrink: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.2vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.gg-how-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--text-primary);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(186, 230, 253, 0.35) transparent;
+}
+
+.gg-how-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.gg-how-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(186, 230, 253, 0.35);
+}
+
+.gg-how-body p {
+  margin: 0;
+}
+
+.gg-how-body em {
+  font-style: italic;
+  color: var(--accent-soft);
+}
+
+.gg-how-body strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.gg-how-key-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gg-how-key-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gg-how-tagline {
+  margin-top: 6px !important;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.gg-how-body kbd,
+.gg-how-key-list kbd {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 3px 7px;
+  margin: 0 1px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: rgba(4, 12, 22, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.35);
+  vertical-align: 0.05em;
+}
+
+.gg-how-dots {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.gg-how-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(186, 230, 253, 0.25);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease,
+    width 0.15s ease;
+}
+
+.gg-how-dot.on {
+  width: 22px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.gg-how-dot:hover:not(.on) {
+  background: rgba(186, 230, 253, 0.45);
+}
+
+.gg-how-nav {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gg-how-nav .gg-overlay-btn {
+  width: 100%;
+  margin-top: 0;
+}
+
+.gg-how-nav .gg-overlay-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+@media (max-width: 520px) {
+  .gg-how-card {
+    width: calc(100vw - 24px);
+    height: min(480px, calc(100dvh - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 24px 18px 18px;
+  }
+
+  .gg-how-body {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}

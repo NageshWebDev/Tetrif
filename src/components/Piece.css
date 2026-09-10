@@ -1,0 +1,62 @@
+.gg-piece {
+  appearance: none;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.gg-piece:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.gg-piece.selected {
+  background: rgba(34, 211, 238, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+}
+
+.gg-piece.dimmed,
+.gg-piece:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.gg-piece.preview-only {
+  cursor: default;
+  pointer-events: none;
+}
+
+.gg-piece.preview-only:hover {
+  transform: none;
+}
+
+.gg-piece-grid {
+  position: relative;
+}
+
+.gg-piece-cell {
+  position: absolute;
+  border-radius: 3px;
+  /* tint-* classes supply neon fill + glow */
+}
+
+.gg-piece-cell.bomb {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  color: #fff7ed;
+  background: #ea580c !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 10px rgba(249, 115, 22, 0.55);
+}

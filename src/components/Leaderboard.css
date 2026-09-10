@@ -1,0 +1,78 @@
+.gg-lb-card {
+  width: min(420px, 92vw);
+  max-height: min(80vh, 640px);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 28px 24px;
+  text-align: left;
+}
+
+.gg-lb-card .gg-overlay-title {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.gg-lb-card .gg-overlay-brand {
+  text-align: center;
+}
+
+.gg-lb-source {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+  letter-spacing: 0.02em;
+}
+
+.gg-lb-list {
+  flex: 1;
+  overflow: auto;
+  margin-bottom: 16px;
+  border-top: 1px solid rgba(56, 189, 248, 0.16);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  min-height: 120px;
+  max-height: 42vh;
+}
+
+.gg-lb-empty {
+  padding: 28px 8px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin: 0;
+}
+
+.gg-lb-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 4px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.gg-lb-row:nth-child(odd) {
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.gg-lb-rank {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.gg-lb-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.gg-lb-score {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent-soft);
+}

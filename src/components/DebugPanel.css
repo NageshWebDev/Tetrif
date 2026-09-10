@@ -1,0 +1,121 @@
+.gg-debug {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  width: min(380px, calc(100vw - 24px));
+  font-size: 13px;
+  color: #e8f2ee;
+}
+
+.gg-debug-toggle {
+  border: none;
+  background: #0f1c16;
+  color: #f4faf7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+  float: right;
+  box-shadow:
+    0 8px 24px rgba(16, 32, 24, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.gg-debug-toggle:hover {
+  background: #173026;
+}
+
+.gg-debug-body {
+  clear: both;
+  margin-top: 10px;
+  background: #122018;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow:
+    0 22px 50px rgba(8, 16, 12, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  max-height: 72vh;
+  overflow: auto;
+}
+
+.gg-debug-actions,
+.gg-debug-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.gg-debug-row {
+  color: #9eb5aa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.gg-debug button,
+.gg-debug select {
+  border: none;
+  background: #243830;
+  color: #f2faf6;
+  border-radius: 8px;
+  padding: 8px 11px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition:
+    background 0.12s ease,
+    transform 0.12s ease;
+}
+
+.gg-debug button:hover,
+.gg-debug select:hover {
+  background: #2f4a40;
+}
+
+.gg-debug button:active {
+  transform: scale(0.98);
+  background: #0d7370;
+}
+
+.gg-debug select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, #c5ddd3 50%),
+    linear-gradient(135deg, #c5ddd3 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 9px) 55%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.gg-debug option {
+  background: #122018;
+  color: #f2faf6;
+}
+
+.gg-debug-stats,
+.gg-debug-matrix {
+  margin: 0;
+  background: #0a1410;
+  color: #d7ebe3;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow: auto;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gg-debug-matrix {
+  margin-top: 10px;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}

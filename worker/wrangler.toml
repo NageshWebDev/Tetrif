@@ -1,0 +1,9 @@
+name = "tetrif-leaderboard"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Create with: npx wrangler kv namespace create TETRIF_LB
+# Then paste the id below.
+[[kv_namespaces]]
+binding = "TETRIF_LB"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
