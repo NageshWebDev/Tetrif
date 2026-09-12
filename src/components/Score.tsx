@@ -12,8 +12,7 @@ export function Score() {
   const togglePause = useGameStore((s) => s.togglePause);
   const openSettings = useGameStore((s) => s.openSettings);
   const [howOpen, setHowOpen] = useState(false);
-  const canPause =
-    phase === 'placing' || phase === 'paused' || phase === 'resuming';
+  const canPause = phase !== 'gameOver';
   const canOptions = phase !== 'gameOver';
 
   return (
