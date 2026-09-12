@@ -4,6 +4,36 @@ import type { Board, ShapeCells } from './types';
 
 export type RotateDir = 'cw' | 'ccw';
 
+export type RotateResult = {
+  cells: ShapeCells;
+  originRow: number;
+  originCol: number;
+};
+
+/**
+ * Wall / floor kicks: try in-place first, then nudge origin so rotation
+ * still works near edges and stacks (SRS-lite for normalized shapes).
+ */
+const KICKS: ReadonlyArray<readonly [number, number]> = [
+  [0, 0],
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+  [0, -2],
+  [0, 2],
+  [-2, 0],
+  [2, 0],
+  [-1, -1],
+  [-1, 1],
+  [1, -1],
+  [1, 1],
+  [0, -3],
+  [0, 3],
+  [-3, 0],
+  [3, 0],
+];
+
 /** Shift cells so min row/col are 0. */
 export function normalizeCells(cells: ShapeCells): ShapeCells {
   if (cells.length === 0) return cells;
@@ -30,14 +60,20 @@ export function rotateCells(cells: ShapeCells, dir: RotateDir): ShapeCells {
 }
 
 /**
- * Try in-place rotation. Returns new cells if valid, else null.
+ * Try rotation with wall kicks. Returns new cells + origin, or null.
  */
 export function tryRotate(
   board: Board,
   active: ActivePiece,
   dir: RotateDir,
-): ShapeCells | null {
+): RotateResult | null {
   const rotated = rotateCells(active.cells, dir);
-  if (!canPlacePiece(board, rotated, active.originRow, active.originCol)) return null;
-  return rotated;
+  for (const [dRow, dCol] of KICKS) {
+    const originRow = active.originRow + dRow;
+    const originCol = active.originCol + dCol;
+    if (canPlacePiece(board, rotated, originRow, originCol)) {
+      return { cells: rotated, originRow, originCol };
+    }
+  }
+  return null;
 }

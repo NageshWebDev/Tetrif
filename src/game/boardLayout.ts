@@ -2,10 +2,20 @@ import type { BoardPresetId } from './boardPreset';
 import { BOARD_PRESETS, dimsForGravity } from './boardPreset';
 import type { GravityDirection } from './types';
 
-/** Reference cell size — blocks stay square; board footprint changes. */
+/**
+ * Reference cell for Classic (14 rows). Other presets scale cell size so the
+ * outer board height always matches PANEL_HEIGHT_PX (side rails stay equal).
+ */
 export const REF_CELL = 22;
 export const BOARD_GAP = 2;
 export const BOARD_PAD = 10;
+
+/** Classic long side — defines the shared panel/board height. */
+const PANEL_ROWS = BOARD_PRESETS.classic.longSide;
+
+/** Fixed outer height for board + left/right rails across Quick / Classic / Pro. */
+export const PANEL_HEIGHT_PX =
+  BOARD_PAD * 2 + PANEL_ROWS * REF_CELL + (PANEL_ROWS - 1) * BOARD_GAP;
 
 /** Legacy square footprint reference (stats panel fallback). */
 const FOOTPRINT_CELLS = 14;
@@ -27,15 +37,21 @@ export type BoardLayout = {
   sizePx: number;
 };
 
-/** Layout for independent row/col counts with square cells. */
+/** Cell size so `rows` fill PANEL_HEIGHT_PX exactly (square cells). */
+export function cellSizeForRows(rows: number): number {
+  const r = Math.max(1, Math.floor(rows));
+  return (PANEL_HEIGHT_PX - BOARD_PAD * 2 - (r - 1) * BOARD_GAP) / r;
+}
+
+/** Layout for independent row/col counts with square cells scaled to panel height. */
 export function boardLayout(rows: number, cols?: number): BoardLayout {
   const r = rows;
   const c = cols ?? rows;
   const gap = BOARD_GAP;
   const pad = BOARD_PAD;
-  const cell = REF_CELL;
+  const cell = cellSizeForRows(r);
   const widthPx = pad * 2 + c * cell + (c - 1) * gap;
-  const heightPx = pad * 2 + r * cell + (r - 1) * gap;
+  const heightPx = PANEL_HEIGHT_PX;
   return {
     rows: r,
     cols: c,
@@ -58,10 +74,9 @@ export function boardLayoutForGravity(
   return boardLayout(rows, cols);
 }
 
-/** Outer board height (vertical gravity) for panel alignment. */
-export function boardPxForPreset(presetId: BoardPresetId): number {
-  const p = BOARD_PRESETS[presetId];
-  return boardLayout(p.longSide, p.shortSide).heightPx;
+/** Outer board/panel height — constant for every preset. */
+export function boardPxForPreset(_presetId: BoardPresetId): number {
+  return PANEL_HEIGHT_PX;
 }
 
 /** @deprecated Prefer boardPxForPreset */

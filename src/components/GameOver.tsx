@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ensureProfile,
   isValidName,
@@ -10,6 +10,21 @@ import { submitScore, type SubmitResult } from '../player/leaderboard';
 import { getBoardPreset } from '../game';
 import { useGameStore } from '../store/gameStore';
 import './Overlay.css';
+import './GameOver.css';
+
+function statusFromResult(result: SubmitResult): { state: 'done' | 'error'; msg: string } {
+  if (!result.ok) return { state: 'error', msg: result.error };
+  if (!result.accepted) return { state: 'done', msg: 'Not quite top 100 — keep going.' };
+  if (result.rank != null) {
+    const where = result.source === 'global' ? 'Global' : 'Device';
+    const mode = result.mode === 'fluid' ? 'Fluid' : 'Solid';
+    return {
+      state: 'done',
+      msg: `Rank #${result.rank} · ${mode} · ${where}`,
+    };
+  }
+  return { state: 'done', msg: 'Saved.' };
+}
 
 export function GameOver() {
   const phase = useGameStore((s) => s.phase);
@@ -17,6 +32,7 @@ export function GameOver() {
   const best = useGameStore((s) => s.best);
   const boardPreset = useGameStore((s) => s.boardPreset);
   const blitzMode = useGameStore((s) => s.blitzMode);
+  const fluidMode = useGameStore((s) => s.fluidMode);
   const restart = useGameStore((s) => s.restart);
   const goToLanding = useGameStore((s) => s.goToLanding);
 
@@ -26,77 +42,107 @@ export function GameOver() {
   >('idle');
   const [submitMsg, setSubmitMsg] = useState('');
   const [nameNeeded, setNameNeeded] = useState(false);
+  const submittedForScore = useRef<number | null>(null);
 
   useEffect(() => {
-    if (phase !== 'gameOver') return;
+    if (phase !== 'gameOver') {
+      submittedForScore.current = null;
+      return;
+    }
     let cancelled = false;
     void (async () => {
       const profile = await ensureProfile();
       if (cancelled) return;
       setName(profile.name);
-      setNameNeeded(!isValidName(profile.name));
       await recordLocalBest(score);
-      setSubmitState('idle');
-      setSubmitMsg('');
+
+      if (!isValidName(profile.name)) {
+        setNameNeeded(true);
+        setSubmitState('idle');
+        setSubmitMsg(`Enter a name (1–${NAME_MAX} characters) to save your score.`);
+        return;
+      }
+
+      if (submittedForScore.current === score) return;
+      submittedForScore.current = score;
+      setNameNeeded(false);
+      setSubmitState('submitting');
+      setSubmitMsg('Saving…');
+      const result = await submitScore({
+        playerId: profile.playerId,
+        name: profile.name,
+        score,
+        gridSize: getBoardPreset(boardPreset).shortSide,
+        blitz: blitzMode,
+        mode: fluidMode ? 'fluid' : 'solid',
+      });
+      if (cancelled) return;
+      const { state, msg } = statusFromResult(result);
+      setSubmitState(state);
+      setSubmitMsg(msg);
     })();
     return () => {
       cancelled = true;
     };
-  }, [phase, score]);
+  }, [phase, score, boardPreset, blitzMode, fluidMode]);
 
-  if (phase !== 'gameOver') return null;
-
-  const onSubmit = async () => {
+  const saveWithName = async () => {
     if (submitState === 'submitting' || submitState === 'done') return;
-    let profile = await ensureProfile();
-    if (!isValidName(profile.name)) {
-      const saved = await setPlayerName(name);
-      if (!saved) {
-        setSubmitState('error');
-        setSubmitMsg(`Enter a name (1–${NAME_MAX} characters).`);
-        setNameNeeded(true);
-        return;
-      }
-      profile = saved;
-      setNameNeeded(false);
+    const saved = await setPlayerName(name);
+    if (!saved) {
+      setSubmitState('error');
+      setSubmitMsg(`Enter a name (1–${NAME_MAX} characters).`);
+      setNameNeeded(true);
+      return;
     }
+    setName(saved.name);
+    setNameNeeded(false);
+    submittedForScore.current = score;
     setSubmitState('submitting');
-    const result: SubmitResult = await submitScore({
-      playerId: profile.playerId,
-      name: profile.name,
+    setSubmitMsg('Saving…');
+    const result = await submitScore({
+      playerId: saved.playerId,
+      name: saved.name,
       score,
       gridSize: getBoardPreset(boardPreset).shortSide,
       blitz: blitzMode,
+      mode: fluidMode ? 'fluid' : 'solid',
     });
-    if (!result.ok) {
-      setSubmitState('error');
-      setSubmitMsg(result.error);
-      return;
-    }
-    setSubmitState('done');
-    if (!result.accepted) {
-      setSubmitMsg('Not quite top 100 — keep going.');
-    } else if (result.rank != null) {
-      const where = result.source === 'global' ? 'global' : 'device';
-      setSubmitMsg(`Rank #${result.rank} on the ${where} board.`);
-    } else {
-      setSubmitMsg('Submitted.');
-    }
+    const { state, msg } = statusFromResult(result);
+    setSubmitState(state);
+    setSubmitMsg(msg);
   };
 
+  if (phase !== 'gameOver') return null;
+
+  const displayBest = Math.max(best, score);
+
   return (
-    <div className="gg-overlay">
-      <div className="gg-overlay-card">
-        <div className="gg-overlay-brand">TETRIF</div>
-        <div className="gg-overlay-title">GAME OVER</div>
-        <div className="gg-overlay-score">{score.toLocaleString()}</div>
-        <div className="gg-overlay-best">
-          BEST
-          <strong>{Math.max(best, score).toLocaleString()}</strong>
+    <div className="gg-overlay gg-go-overlay">
+      <div className="gg-go-card">
+        <span className="gg-go-piece t" aria-hidden />
+        <span className="gg-go-piece o" aria-hidden />
+        <span className="gg-go-piece l" aria-hidden />
+        <span className="gg-go-piece s" aria-hidden />
+
+        <div className="gg-go-brand">TETRIF</div>
+        <h2 className="gg-go-title">GAME OVER</h2>
+        <p className="gg-go-tagline">SAME BLOCKS. A HIGHER YOU.</p>
+
+        <div className="gg-go-scorebox">
+          <div className="gg-go-stat">
+            <span className="gg-go-stat-label">SCORE</span>
+            <span className="gg-go-stat-value score">{score.toLocaleString()}</span>
+          </div>
+          <div className="gg-go-stat-divider" aria-hidden />
+          <div className="gg-go-stat">
+            <span className="gg-go-stat-label">BEST</span>
+            <span className="gg-go-stat-value best">{displayBest.toLocaleString()}</span>
+          </div>
         </div>
 
         {nameNeeded ? (
-          <div className="gg-overlay-name">
+          <div className="gg-go-name">
             <label htmlFor="go-name">Display name</label>
             <input
               id="go-name"
@@ -105,33 +151,37 @@ export function GameOver() {
               value={name}
               placeholder="Up to 20 characters"
               onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void saveWithName();
+                }
+              }}
+              onBlur={() => {
+                if (isValidName(name)) void saveWithName();
+              }}
             />
           </div>
         ) : name ? (
-          <p className="gg-overlay-as">as {name}</p>
+          <p className="gg-go-as">
+            as <strong>{name}</strong>
+          </p>
         ) : null}
 
-        <button
-          type="button"
-          className="gg-overlay-btn"
-          disabled={submitState === 'submitting' || submitState === 'done'}
-          onClick={() => void onSubmit()}
-        >
-          {submitState === 'submitting'
-            ? 'SUBMITTING…'
-            : submitState === 'done'
-              ? 'SUBMITTED'
-              : 'SUBMIT SCORE'}
-        </button>
-        {submitMsg ? <p className="gg-overlay-submit-msg">{submitMsg}</p> : null}
+        {submitMsg ? <p className="gg-go-status">{submitMsg}</p> : null}
 
-        <button type="button" className="gg-overlay-btn ghost" onClick={restart}>
-          RESTART
+        <button type="button" className="gg-go-btn primary" onClick={restart}>
+          RESTART <span aria-hidden>→</span>
         </button>
-        <button type="button" className="gg-overlay-btn ghost" onClick={goToLanding}>
+        <button type="button" className="gg-go-btn ghost" onClick={goToLanding}>
           TITLE SCREEN
         </button>
-        <div className="gg-overlay-hint">ENTER · RESTART</div>
+
+        <div className="gg-go-hint">
+          <span className="gg-go-hint-line" aria-hidden />
+          <span>ENTER · RESTART</span>
+          <span className="gg-go-hint-line" aria-hidden />
+        </div>
       </div>
     </div>
   );

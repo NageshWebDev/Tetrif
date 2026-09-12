@@ -1,4 +1,4 @@
-import { CircleHelp, Pause as PauseIcon, Settings } from 'lucide-react';
+import { CircleHelp, Pause as PauseIcon, Settings, Volume2, VolumeX } from 'lucide-react';
 import { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { HowTo } from './HowTo';
@@ -14,8 +14,7 @@ export function Score() {
   const [howOpen, setHowOpen] = useState(false);
   const canPause =
     phase === 'placing' || phase === 'paused' || phase === 'resuming';
-  const canOptions =
-    phase !== 'animatingGravity' && phase !== 'clearing' && phase !== 'flipping';
+  const canOptions = phase !== 'gameOver';
 
   return (
     <header className="gg-score">
@@ -24,7 +23,7 @@ export function Score() {
       <div className="gg-score-actions">
         <button
           type="button"
-          className="gg-howto-btn"
+          className="gg-hud-btn"
           onClick={() => setHowOpen(true)}
           aria-label="How to play"
           title="How to play"
@@ -35,7 +34,7 @@ export function Score() {
         {canOptions && (
           <button
             type="button"
-            className="gg-options-btn"
+            className="gg-hud-btn"
             onClick={openSettings}
             aria-label="Options"
             title="Options"
@@ -48,7 +47,7 @@ export function Score() {
         {canPause && (
           <button
             type="button"
-            className="gg-pause-btn"
+            className="gg-hud-btn"
             onClick={togglePause}
             aria-label={phase === 'paused' || phase === 'resuming' ? 'Resume' : 'Pause'}
             title="Pause (Esc)"
@@ -57,7 +56,17 @@ export function Score() {
             {phase === 'paused' || phase === 'resuming' || settingsOpen ? 'PAUSED' : 'PAUSE'}
           </button>
         )}
-        <button type="button" className="gg-mute" onClick={toggleMute} aria-label="Toggle mute">
+        <button
+          type="button"
+          className="gg-hud-btn"
+          onClick={toggleMute}
+          aria-label="Toggle mute"
+        >
+          {muted ? (
+            <VolumeX size={14} strokeWidth={2.4} aria-hidden />
+          ) : (
+            <Volume2 size={14} strokeWidth={2.4} aria-hidden />
+          )}
           {muted ? 'SOUND OFF' : 'SOUND ON'}
         </button>
       </div>

@@ -59,7 +59,8 @@ const PAGES: HowPage[] = [
         </p>
         <p>
           Gravity is only <strong>↓ down</strong> or <strong>↑ up</strong>. When it flips, new
-          pieces enter from the opposite side. Each flip also raises level and fall speed.
+          pieces enter from the opposite side. Level and fall speed do <strong>not</strong> change
+          on a flip — they rise with lines cleared.
         </p>
       </>
     ),
@@ -72,6 +73,7 @@ const PAGES: HowPage[] = [
         <p>
           Fill a full horizontal row of <strong>8 cells</strong> to clear it and score —{' '}
           <strong>100 × level</strong> per line. Cascades after a pack can chain more clears.
+          Level rises every <strong>6 lines</strong> cleared, which also speeds up the fall.
         </p>
         <p>
           If packing presses blocks into a full vertical wall along gravity, the run ends — that

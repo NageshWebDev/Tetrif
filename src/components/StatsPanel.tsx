@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpDown, Bomb, Gauge, Layers, Timer, Trophy, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUpDown, Bomb, Gauge, Layers, Timer, Trophy, Zap } from 'lucide-react';
 import { BOMB_MAX, FLIP_MAX, SLOW_MAX, boardPxForPreset, speedFromLevel } from '../game';
 import { useGameStore } from '../store/gameStore';
 import { arrowForGravity } from './useGravityShiftClock';
@@ -154,11 +154,17 @@ export function StatsPanel() {
 
       <div className="gg-stat-card gg-stat-card-row">
         <div className="gg-stat-block">
-          <div className="gg-stat-label">Lines</div>
+          <div className="gg-stat-label">
+            <Layers size={12} strokeWidth={2.4} aria-hidden />
+            Lines
+          </div>
           <div className="gg-stat-value gg-stat-sm">{pad(lines, 3)}</div>
         </div>
         <div className="gg-stat-block">
-          <div className="gg-stat-label">Gravity</div>
+          <div className="gg-stat-label">
+            <ArrowDown size={12} strokeWidth={2.4} aria-hidden />
+            Gravity
+          </div>
           <div className="gg-stat-value gg-stat-sm" aria-label={`Gravity ${currentGravity}`}>
             {arrowForGravity(currentGravity)}
           </div>

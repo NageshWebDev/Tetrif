@@ -8,9 +8,9 @@
   gap: 12px 20px;
   width: 100%;
   box-sizing: border-box;
-  min-height: 56px;
-  padding: 10px clamp(16px, 3vw, 36px);
-  background: transparent;
+  min-height: 64px;
+  padding: 14px clamp(18px, 3.5vw, 40px);
+  background: linear-gradient(180deg, rgba(4, 10, 22, 0.55), transparent);
   border: none;
   box-shadow: none;
 }
@@ -19,14 +19,14 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(22px, 2.6vw, 30px);
-  letter-spacing: 0.12em;
-  background: linear-gradient(100deg, #7af6ff 0%, #e14bff 45%, #ffe600 100%);
+  font-size: clamp(24px, 2.8vw, 32px);
+  letter-spacing: 0.14em;
+  background: linear-gradient(100deg, #7af6ff 0%, #3dff8b 40%, #ffe600 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   line-height: 1;
-  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.45));
+  filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.5));
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -36,54 +36,66 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-left: auto;
 }
 
-.gg-mute,
-.gg-pause-btn,
-.gg-options-btn,
-.gg-howto-btn {
-  border: 1px solid rgba(0, 229, 255, 0.4);
-  background: rgba(6, 16, 34, 0.75);
+.gg-hud-btn {
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  background: rgba(6, 14, 30, 0.72);
   color: #fff;
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
-  padding: 8px 11px;
+  padding: 10px 14px;
+  min-height: 40px;
   border-radius: 10px;
   transition:
     color 0.15s ease,
     border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease,
+    background 0.15s ease;
   font-family: var(--font-ui);
-  box-shadow: var(--glow-sm);
-  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 14px rgba(0, 229, 255, 0.18),
+    inset 0 0 0 1px rgba(0, 229, 255, 0.08);
+  backdrop-filter: blur(10px);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
 }
 
-.gg-mute:hover,
-.gg-pause-btn:hover,
-.gg-options-btn:hover,
-.gg-howto-btn:hover {
+.gg-hud-btn svg {
+  color: var(--neon-cyan);
+  flex-shrink: 0;
+}
+
+.gg-hud-btn:hover,
+.gg-hud-btn[aria-pressed='true'] {
   border-color: #00e5ff;
-  box-shadow: var(--glow-md);
+  background: rgba(8, 22, 44, 0.88);
+  box-shadow:
+    0 0 22px rgba(0, 229, 255, 0.35),
+    inset 0 0 0 1px rgba(0, 229, 255, 0.15);
 }
 
 @media (max-width: 720px) {
   .gg-score {
     flex-wrap: wrap;
     min-height: 0;
-    padding: 10px 14px;
+    padding: 12px 14px;
   }
 
   .gg-score-actions {
     margin-left: 0;
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .gg-hud-btn {
+    padding: 8px 10px;
+    font-size: 9px;
   }
 }

@@ -2,15 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { fallMsForLevel, levelFromLines, speedFromLevel } from '../level';
 
 describe('level / speed', () => {
-  it('starts at level 1 and rises every 10 lines', () => {
+  it('starts at level 1 and rises every 6 lines', () => {
     expect(levelFromLines(0)).toBe(1);
-    expect(levelFromLines(9)).toBe(1);
-    expect(levelFromLines(10)).toBe(2);
-    expect(levelFromLines(25)).toBe(3);
+    expect(levelFromLines(5)).toBe(1);
+    expect(levelFromLines(6)).toBe(2);
+    expect(levelFromLines(12)).toBe(3);
+    expect(levelFromLines(18)).toBe(4);
   });
 
   it('speeds up fall interval with level', () => {
+    expect(fallMsForLevel(1)).toBe(660);
     expect(fallMsForLevel(1)).toBeGreaterThan(fallMsForLevel(5));
+    expect(fallMsForLevel(5)).toBe(440);
+    expect(fallMsForLevel(12)).toBe(70);
     expect(fallMsForLevel(20)).toBe(70);
   });
 

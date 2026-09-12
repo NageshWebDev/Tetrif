@@ -55,6 +55,7 @@ import {
   isBombReady,
   isFlipReady,
   isSlowReady,
+  levelFromLines,
   maxTravelDistance,
   occupancyRatio,
   placePiece,
@@ -318,7 +319,7 @@ type GameStore = {
   slowReady: boolean;
   /** Normal tetromino turns remaining under Slow (0 = inactive). */
   slowPiecesRemaining: number;
-  /** Difficulty; +1 every gravity flip. */
+  /** Difficulty; rises with lines cleared (not gravity flips). */
   level: number;
   /** Sticky gravity used for packing and next piece fall. */
   currentGravity: GravityDirection;
@@ -384,6 +385,8 @@ type GameStore = {
   /** Change board preset and start a fresh run. */
   setBoardPreset: (id: BoardPresetId) => void;
   toggleFluidMode: () => void;
+  /** Set Fluid/Solid explicitly (used by landing PLAY / PLAIN). */
+  setFluidMode: (fluid: boolean) => void;
   toggleBlitzMode: () => void;
   /** J: deploy bomb when ready, or detonate while bomb is active. */
   activateBomb: () => boolean;
@@ -527,8 +530,6 @@ export const useGameStore = create<GameStore>((set, get) => {
       nextPieceId: state.tray[0]?.instanceId ?? null,
       taughtPlace: false,
       lastGravity: packDir,
-      gravityFlash: packDir,
-      gravityPress: packDir,
       debugStats: {
         ...state.debugStats,
         turns: state.debugStats.turns + 1,
@@ -711,6 +712,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         board: cleared,
         score,
         debugStats: stats,
+        level: Math.min(99, levelFromLines(stats.totalLinesCleared)),
         boardShake: false,
       });
 
@@ -920,11 +922,13 @@ export const useGameStore = create<GameStore>((set, get) => {
     if (epoch !== turnEpoch) return;
 
     const prev = get().debugStats;
+    const totalLinesCleared = prev.totalLinesCleared + result.totalLines;
     set({
       score,
+      level: Math.min(99, levelFromLines(totalLinesCleared)),
       debugStats: {
         ...prev,
-        totalLinesCleared: prev.totalLinesCleared + result.totalLines,
+        totalLinesCleared,
         totalCascades: prev.totalCascades + Math.max(0, result.cascadeCount - 1),
       },
       comboFlash: null,
@@ -953,7 +957,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     score: 0,
     best: 0,
     boardPreset: loadBoardPreset(),
-    fluidMode: loadFlag(FLUID_KEY, true),
+    fluidMode: loadFlag(FLUID_KEY, false),
     blitzMode: loadFlag(BLITZ_KEY, false),
     bombCharge: 0,
     bombReady: false,
@@ -1161,11 +1165,16 @@ export const useGameStore = create<GameStore>((set, get) => {
       if (state.phase !== 'placing' || !state.activePiece || state.bombOrb) {
         return false;
       }
-      const cells = tryRotate(state.board, state.activePiece, dir);
-      if (!cells) return false;
+      const result = tryRotate(state.board, state.activePiece, dir);
+      if (!result) return false;
       unlockAudio();
       playSound('select');
-      const moved = { ...state.activePiece, cells };
+      const moved = {
+        ...state.activePiece,
+        cells: result.cells,
+        originRow: result.originRow,
+        originCol: result.originCol,
+      };
       set({
         activePiece: moved,
         taughtPlace: false,
@@ -1308,7 +1317,6 @@ export const useGameStore = create<GameStore>((set, get) => {
         nextGravity: upcoming,
         lastGravity: applied,
         piecesUntilGravityFlip: nextInterval,
-        level: Math.min(99, (latest.level ?? 1) + 1),
         gravityFlash: applied,
         gravityPress: applied,
         activePiece: null,
@@ -1556,6 +1564,11 @@ export const useGameStore = create<GameStore>((set, get) => {
       const next = !get().fluidMode;
       saveFlag(FLUID_KEY, next);
       set({ fluidMode: next });
+    },
+
+    setFluidMode: (fluid) => {
+      saveFlag(FLUID_KEY, fluid);
+      set({ fluidMode: fluid });
     },
 
     toggleBlitzMode: () => {

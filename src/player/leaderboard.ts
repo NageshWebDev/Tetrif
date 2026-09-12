@@ -1,5 +1,7 @@
 import { sanitizeName, isValidName, NAME_MAX } from './profile';
 
+export type BoardMode = 'solid' | 'fluid';
+
 export type LeaderboardEntry = {
   id: string;
   name: string;
@@ -7,21 +9,26 @@ export type LeaderboardEntry = {
   at: number;
   gridSize?: number;
   blitz?: boolean;
+  mode?: BoardMode;
 };
 
 export type LeaderboardBoard = {
   year: number;
+  mode: BoardMode;
   entries: LeaderboardEntry[];
   source: 'global' | 'device';
 };
 
-const LOCAL_BOARD_KEY = 'tetrif-device-board-v1';
+const LOCAL_BOARD_KEY = 'tetrif-device-board-v2';
 const MAX_ENTRIES = 100;
 const MAX_SCORE = 50_000_000;
 
 function apiBase(): string | null {
-  const url = (import.meta.env.VITE_LEADERBOARD_URL as string | undefined)?.trim();
-  return url ? url.replace(/\/$/, '') : null;
+  const raw = (import.meta.env.VITE_LEADERBOARD_URL as string | undefined)?.trim();
+  if (raw) return raw.replace(/\/$/, '');
+  // Production on Vercel: same-origin /api routes (Blob-backed global board).
+  if (import.meta.env.PROD) return '/api';
+  return null;
 }
 
 export function hasGlobalLeaderboard(): boolean {
@@ -32,23 +39,27 @@ function currentYear(): number {
   return new Date().getFullYear();
 }
 
-function loadDeviceBoard(year = currentYear()): LeaderboardEntry[] {
+function boardKey(year: number, mode: BoardMode): string {
+  return `${year}:${mode}`;
+}
+
+function loadDeviceBoard(year: number, mode: BoardMode): LeaderboardEntry[] {
   try {
     const raw = localStorage.getItem(LOCAL_BOARD_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Record<string, LeaderboardEntry[]>;
-    const list = parsed[String(year)] ?? [];
+    const list = parsed[boardKey(year, mode)] ?? [];
     return Array.isArray(list) ? list.slice(0, MAX_ENTRIES) : [];
   } catch {
     return [];
   }
 }
 
-function saveDeviceBoard(year: number, entries: LeaderboardEntry[]): void {
+function saveDeviceBoard(year: number, mode: BoardMode, entries: LeaderboardEntry[]): void {
   try {
     const raw = localStorage.getItem(LOCAL_BOARD_KEY);
     const all = raw ? (JSON.parse(raw) as Record<string, LeaderboardEntry[]>) : {};
-    all[String(year)] = entries.slice(0, MAX_ENTRIES);
+    all[boardKey(year, mode)] = entries.slice(0, MAX_ENTRIES);
     localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(all));
   } catch {
     /* ignore */
@@ -70,27 +81,41 @@ function insertLocal(
   };
 }
 
-export async function fetchLeaderboard(year = currentYear()): Promise<LeaderboardBoard> {
+export async function fetchLeaderboard(
+  year = currentYear(),
+  mode: BoardMode = 'solid',
+): Promise<LeaderboardBoard> {
   const base = apiBase();
   if (!base) {
-    return { year, entries: loadDeviceBoard(year), source: 'device' };
+    return { year, mode, entries: loadDeviceBoard(year, mode), source: 'device' };
   }
   try {
-    const res = await fetch(`${base}/leaderboard?year=${year}`);
+    const res = await fetch(`${base}/leaderboard?year=${year}&mode=${mode}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as { year?: number; entries?: LeaderboardEntry[] };
+    const data = (await res.json()) as {
+      year?: number;
+      mode?: BoardMode;
+      entries?: LeaderboardEntry[];
+    };
     return {
       year: data.year ?? year,
+      mode: data.mode === 'fluid' ? 'fluid' : mode,
       entries: Array.isArray(data.entries) ? data.entries.slice(0, MAX_ENTRIES) : [],
       source: 'global',
     };
   } catch {
-    return { year, entries: loadDeviceBoard(year), source: 'device' };
+    return { year, mode, entries: loadDeviceBoard(year, mode), source: 'device' };
   }
 }
 
 export type SubmitResult =
-  | { ok: true; accepted: boolean; rank: number | null; source: 'global' | 'device' }
+  | {
+      ok: true;
+      accepted: boolean;
+      rank: number | null;
+      source: 'global' | 'device';
+      mode: BoardMode;
+    }
   | { ok: false; error: string };
 
 export async function submitScore(input: {
@@ -99,6 +124,7 @@ export async function submitScore(input: {
   score: number;
   gridSize: number;
   blitz: boolean;
+  mode: BoardMode;
 }): Promise<SubmitResult> {
   const name = sanitizeName(input.name);
   if (!isValidName(name)) return { ok: false, error: `Name must be 1–${NAME_MAX} characters.` };
@@ -108,6 +134,7 @@ export async function submitScore(input: {
   if (score > MAX_SCORE) return { ok: false, error: 'Score rejected.' };
 
   const year = currentYear();
+  const mode: BoardMode = input.mode === 'fluid' ? 'fluid' : 'solid';
   const entry: LeaderboardEntry = {
     id: input.playerId,
     name,
@@ -115,14 +142,15 @@ export async function submitScore(input: {
     at: Date.now(),
     gridSize: input.gridSize,
     blitz: input.blitz,
+    mode,
   };
 
   const base = apiBase();
   if (!base) {
-    const current = loadDeviceBoard(year);
+    const current = loadDeviceBoard(year, mode);
     const { entries, accepted, rank } = insertLocal(current, entry);
-    saveDeviceBoard(year, entries);
-    return { ok: true, accepted, rank, source: 'device' };
+    saveDeviceBoard(year, mode, entries);
+    return { ok: true, accepted, rank, source: 'device', mode };
   }
 
   try {
@@ -135,6 +163,7 @@ export async function submitScore(input: {
         score,
         gridSize: input.gridSize,
         blitz: input.blitz,
+        mode,
         year,
       }),
     });
@@ -151,11 +180,12 @@ export async function submitScore(input: {
       accepted: Boolean(data.accepted),
       rank: typeof data.rank === 'number' ? data.rank : null,
       source: 'global',
+      mode,
     };
   } catch {
-    const current = loadDeviceBoard(year);
+    const current = loadDeviceBoard(year, mode);
     const { entries, accepted, rank } = insertLocal(current, entry);
-    saveDeviceBoard(year, entries);
-    return { ok: true, accepted, rank, source: 'device' };
+    saveDeviceBoard(year, mode, entries);
+    return { ok: true, accepted, rank, source: 'device', mode };
   }
 }

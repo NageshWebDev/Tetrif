@@ -9,23 +9,24 @@
 }
 
 .gg-debug-toggle {
-  border: none;
-  background: #0f1c16;
-  color: #f4faf7;
-  border-radius: 10px;
-  padding: 10px 14px;
+  border: 1px solid rgba(139, 163, 199, 0.35);
+  background: rgba(8, 14, 28, 0.85);
+  color: rgba(220, 230, 245, 0.9);
+  border-radius: 999px;
+  padding: 8px 14px;
   letter-spacing: 0.14em;
-  font-weight: 800;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 11px;
+  font-family: var(--font-ui);
   cursor: pointer;
   float: right;
-  box-shadow:
-    0 8px 24px rgba(16, 32, 24, 0.28),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .gg-debug-toggle:hover {
-  background: #173026;
+  border-color: rgba(0, 229, 255, 0.45);
+  color: #fff;
+  background: rgba(10, 20, 40, 0.92);
 }
 
 .gg-debug-body {

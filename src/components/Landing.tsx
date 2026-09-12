@@ -19,6 +19,8 @@ import './Landing.css';
 export function Landing() {
   const startGame = useGameStore((s) => s.startGame);
   const openSettings = useGameStore((s) => s.openSettings);
+  const fluidMode = useGameStore((s) => s.fluidMode);
+  const setFluidMode = useGameStore((s) => s.setFluidMode);
   const [howOpen, setHowOpen] = useState(false);
   const [lbOpen, setLbOpen] = useState(false);
   const [legal, setLegal] = useState<LegalKind | null>(null);
@@ -42,19 +44,20 @@ export function Landing() {
       if (useGameStore.getState().settingsOpen) return;
       if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
-        if (!leaving) begin();
+        if (!leaving) begin(useGameStore.getState().fluidMode);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [howOpen, legal, lbOpen, naming, leaving]);
 
-  const begin = () => {
+  const begin = (asFluid: boolean) => {
     if (leaving) return;
     if (!isValidName(playerName)) {
       setNaming(true);
       return;
     }
+    setFluidMode(asFluid);
     unlockAudio();
     setLeaving(true);
     window.setTimeout(() => {
@@ -87,7 +90,8 @@ export function Landing() {
       <div className="gg-landing-shell">
         <div className="gg-landing-copy">
           <h1 className="gg-landing-title">TETRIF</h1>
-          <p className="gg-landing-tagline">You know the blocks. Not the fall.</p>
+          <p className="gg-landing-tagline">You know the blocks. </p>
+          <p className="gg-landing-tagline">Not the fall.</p>
           <p className="gg-landing-line">Clear lines. Gravity can flip as you play.</p>
 
           {naming ? (
@@ -134,10 +138,51 @@ export function Landing() {
                   </button>
                 </p>
               ) : null}
-              <button type="button" className="gg-landing-start" onClick={begin}>
-                START →
-              </button>
-              <p className="gg-landing-enter">Press Enter to Start</p>
+              <div className="gg-landing-mode-picker">
+                <p className="gg-landing-mode-heading">Choose mode</p>
+                <div className="gg-landing-modes" role="radiogroup" aria-label="Choose mode">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={!fluidMode}
+                    className={`gg-landing-mode-card solid${!fluidMode ? ' selected' : ''}`}
+                    onClick={() => setFluidMode(false)}
+                  >
+                    <span className="gg-landing-mode-icon solid" aria-hidden>
+                      <i /><i /><i /><i />
+                    </span>
+                    <span className="gg-landing-mode-copy">
+                      <span className="gg-landing-mode-name">Solid</span>
+                      <span className="gg-landing-mode-desc">Strategic · Grid-based</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={fluidMode}
+                    className={`gg-landing-mode-card fluid${fluidMode ? ' selected' : ''}`}
+                    onClick={() => setFluidMode(true)}
+                  >
+                    <span className="gg-landing-mode-icon fluid" aria-hidden>
+                      <i /><i /><i />
+                    </span>
+                    <span className="gg-landing-mode-copy">
+                      <span className="gg-landing-mode-name">Fluid</span>
+                      <span className="gg-landing-mode-desc">Reactive · Free-flowing</span>
+                    </span>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={`gg-landing-start${fluidMode ? ' fluid-cta' : ''}`}
+                  onClick={() => begin(fluidMode)}
+                >
+                  PLAY →
+                </button>
+                <p className="gg-landing-enter">
+                  Press Enter to PLAY
+                </p>
+              </div>
             </div>
           )}
 

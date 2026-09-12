@@ -90,6 +90,15 @@ export function Game() {
       if (e.key === 'Enter') {
         if (e.repeat) return;
         if (state.phase === 'gameOver') {
+          const t = e.target;
+          if (
+            t instanceof HTMLInputElement ||
+            t instanceof HTMLTextAreaElement ||
+            t instanceof HTMLSelectElement ||
+            (t instanceof HTMLElement && t.isContentEditable)
+          ) {
+            return;
+          }
           e.preventDefault();
           restart();
         }
@@ -194,6 +203,12 @@ export function Game() {
 
   return (
     <div className="gg-app" data-phase={phase}>
+      <div className="gg-app-fx" aria-hidden>
+        <span className="gg-app-fx-block a" />
+        <span className="gg-app-fx-block b" />
+        <span className="gg-app-fx-block c" />
+        <span className="gg-app-fx-block d" />
+      </div>
       <Score />
 
       <div className="gg-shell gg-shell-enter">

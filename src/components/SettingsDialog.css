@@ -147,6 +147,18 @@
 
 .gg-setting-row-control {
   flex-shrink: 0;
+  min-width: 0;
+}
+
+.gg-setting-row-wide {
+  grid-column: 1 / -1;
+}
+
+.gg-setting-row-wide .gg-setting-row-control {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: flex-end;
+  max-width: min(100%, 280px);
 }
 
 .gg-setting-toggle {
@@ -191,12 +203,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 160px;
+  width: 100%;
+  min-width: 0;
+}
+
+.gg-setting-sfx .gg-setting-toggle {
+  flex: 0 0 auto;
 }
 
 .gg-setting-volume {
-  flex: 1;
-  min-width: 88px;
+  flex: 1 1 auto;
+  min-width: 72px;
+  max-width: 160px;
   accent-color: var(--neon-cyan, #22d3ee);
   cursor: pointer;
 }
@@ -204,6 +222,21 @@
 .gg-setting-volume:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+.gg-setting-volume-pct {
+  flex: 0 0 2.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gg-setting-volume-pct.muted {
+  opacity: 0.45;
 }
 
 .gg-settings-card .gg-overlay-hint {

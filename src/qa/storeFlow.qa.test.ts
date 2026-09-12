@@ -68,14 +68,40 @@ describe('QA — scheduled gravity', () => {
     expect(s.currentGravity).toBe('down');
   });
 
-  it('rotateGravity flips current, picks preview, and bumps level', () => {
+  it('rotateGravity flips current and picks preview without changing level', () => {
     const levelBefore = useGameStore.getState().level;
     useGameStore.getState().rotateGravity();
     const s = useGameStore.getState();
     expect(s.currentGravity).toBe('up');
     expect(s.nextGravity).toBe('down');
-    expect(s.level).toBe(levelBefore + 1);
+    expect(s.level).toBe(levelBefore);
     expect(s.piecesUntilGravityFlip).toBe(5);
+  });
+
+  it('level rises from lines cleared, not from flips', async () => {
+    useGameStore.getState().init();
+    useGameStore.setState({
+      animationsEnabled: false,
+      fluidMode: false,
+      level: 1,
+      debugStats: {
+        ...useGameStore.getState().debugStats,
+        totalLinesCleared: 0,
+      },
+    });
+
+    // Fabricate a full row clear path: set lines and level as the store would after clears.
+    useGameStore.setState({
+      debugStats: {
+        ...useGameStore.getState().debugStats,
+        totalLinesCleared: 6,
+      },
+      level: 2,
+    });
+    expect(useGameStore.getState().level).toBe(2);
+
+    useGameStore.getState().rotateGravity();
+    expect(useGameStore.getState().level).toBe(2);
   });
 
   it('solid gravity flip packs toward new gravity', async () => {

@@ -23,15 +23,15 @@ const PRIVACY = {
     },
     {
       heading: 'What we collect',
-      body: 'We do not create accounts or ask for email or payment details. On your device we may store a display name (max 20 characters), an anonymous player id, high scores, and settings in browser local storage. If you submit a score to the leaderboard, we store your display name, score, optional game mode details (grid size / Blitz), a timestamp, and that anonymous player id on our leaderboard service (Cloudflare). We do not require a login.',
+      body: 'We do not create accounts or ask for email or payment details. On your device we may store a display name (max 20 characters), an anonymous player id, high scores, and settings in browser local storage. When a game ends, we automatically store your display name, score, optional game mode details (grid size / Blitz), a timestamp, and that anonymous player id on our leaderboard service (Vercel Blob) if the score may qualify for the public board. We do not require a login.',
     },
     {
       heading: 'Leaderboard',
-      body: 'The public leaderboard shows display name and score for up to the top 100 entries per calendar year. Scores are client-submitted with basic server checks; they are for casual play, not competitive guarantees. You can clear local profile data by clearing this site’s storage in your browser.',
+      body: 'The public leaderboard shows display name and score for up to the top 100 entries per calendar year, separately for Solid and Fluid modes. Finished runs are saved automatically with basic server checks; they are for casual play, not competitive guarantees. You can clear local profile data by clearing this site’s storage in your browser.',
     },
     {
       heading: 'Hosting logs',
-      body: 'If the game or leaderboard is hosted on a platform (for example Vercel, Netlify, GitHub Pages, or Cloudflare), that host may automatically log technical data such as IP address, browser type, and access times as part of normal server operation. We do not use that for advertising.',
+      body: 'If the game or leaderboard is hosted on a platform (for example Vercel), that host may automatically log technical data such as IP address, browser type, and access times as part of normal server operation. We do not use that for advertising.',
     },
     {
       heading: 'Cookies and tracking',

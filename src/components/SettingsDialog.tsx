@@ -17,14 +17,16 @@ function SettingRow({
   label,
   hint,
   children,
+  wide = false,
 }: {
   icon: ReactNode;
   label: string;
   hint: string;
   children: ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <div className="gg-setting-row">
+    <div className={`gg-setting-row${wide ? ' gg-setting-row-wide' : ''}`}>
       <div className="gg-setting-row-text">
         <div className="gg-setting-row-label">
           {icon}
@@ -123,7 +125,8 @@ export function GameSettingsForm() {
         <SettingRow
           icon={<Volume2 size={12} strokeWidth={2.4} aria-hidden />}
           label="SFX"
-          hint={muted ? 'Muted — visuals still show feedback' : `${Math.round(sfxVolume * 100)}% volume`}
+          hint={muted ? 'Muted — visuals still show feedback' : 'Game sounds'}
+          wide
         >
           <div className="gg-setting-sfx">
             <button
@@ -152,6 +155,9 @@ export function GameSettingsForm() {
                 setSfxVolume(Number(e.target.value) / 100);
               }}
             />
+            <span className={`gg-setting-volume-pct${muted ? ' muted' : ''}`} aria-hidden>
+              {Math.round(sfxVolume * 100)}%
+            </span>
           </div>
         </SettingRow>
       </div>
