@@ -7,10 +7,10 @@
   padding: 20px 22px;
   border-radius: 18px;
   background: rgba(6, 14, 30, 0.72);
-  border: 1px solid rgba(0, 229, 255, 0.48);
+  border: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.5);
   box-shadow:
-    0 0 0 1px rgba(0, 229, 255, 0.12),
-    0 0 28px rgba(0, 229, 255, 0.22),
+    0 0 0 1px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.14),
+    0 0 28px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.24),
     0 18px 44px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   backdrop-filter: blur(16px);
@@ -32,7 +32,7 @@
   border-radius: 0;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(0, 229, 255, 0.14);
+  border-bottom: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.16);
   min-width: 0;
   flex: 1 1 0;
   justify-content: center;
@@ -40,6 +40,100 @@
 
 .gg-stat-card:first-child {
   padding-top: 2px;
+}
+
+.gg-stat-mode {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 0;
+}
+
+.gg-mode-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.55);
+  background: rgba(4, 12, 24, 0.75);
+  box-shadow:
+    0 0 0 1px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.12),
+    0 0 16px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.18);
+}
+
+.gg-mode-chip-icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  gap: 3px;
+}
+
+.gg-mode-chip.solid .gg-mode-chip-icon {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.gg-mode-chip.solid .gg-mode-chip-icon i {
+  border-radius: 3px;
+  background: linear-gradient(135deg, #7af6ff, #3dff8b);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.55);
+}
+
+.gg-mode-chip.fluid .gg-mode-chip-icon {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+}
+
+.gg-mode-chip.fluid .gg-mode-chip-icon i {
+  border-radius: 3px;
+  background: linear-gradient(135deg, #c084fc, #e14bff);
+  box-shadow: 0 0 8px rgba(225, 75, 255, 0.55);
+}
+
+.gg-mode-chip.fluid .gg-mode-chip-icon i:nth-child(1) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.gg-mode-chip.fluid .gg-mode-chip-icon i:nth-child(2) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.gg-mode-chip.fluid .gg-mode-chip-icon i:nth-child(3) {
+  grid-column: 1 / span 2;
+  grid-row: 3;
+}
+
+.gg-mode-chip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.gg-mode-chip-name {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.gg-mode-chip-desc {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gg-stat-card:last-child {
@@ -141,7 +235,7 @@
   text-overflow: clip;
   white-space: nowrap;
   max-width: 100%;
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
+  text-shadow: 0 0 14px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.35);
   transition: color 0.15s ease, text-shadow 0.15s ease, filter 0.15s ease;
 }
 
@@ -288,8 +382,8 @@
   padding: 14px;
   border-radius: 14px;
   background: rgba(2, 8, 20, 0.7);
-  border: 1px solid rgba(0, 229, 255, 0.22);
-  box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.05);
+  border: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.28);
+  box-shadow: inset 0 0 20px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.06);
 }
 
 .gg-piece-slot {

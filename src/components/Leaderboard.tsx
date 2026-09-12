@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Crown, X } from 'lucide-react';
 import {
   fetchLeaderboard,
   hasGlobalLeaderboard,
@@ -161,6 +161,12 @@ export function Leaderboard({ open, onClose }: Props) {
 
           {hasRows && (
             <div className="gg-lb-list">
+              <div className="gg-lb-head" aria-hidden>
+                <span className="gg-lb-rank">#</span>
+                <span className="gg-lb-name">Player</span>
+                <span className="gg-lb-score">Score</span>
+                <span className="gg-lb-date">Date</span>
+              </div>
               {board!.entries.map((e, i) => (
                 <Row key={`${e.id}-${e.at}`} rank={i + 1} entry={e} />
               ))}
@@ -183,14 +189,38 @@ export function Leaderboard({ open, onClose }: Props) {
   );
 }
 
+function formatDate(at: number): string {
+  if (!Number.isFinite(at) || at <= 0) return '—';
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
 function Row({ rank, entry }: { rank: number; entry: LeaderboardEntry }) {
+  const date = formatDate(entry.at);
+  const whenFull =
+    Number.isFinite(entry.at) && entry.at > 0
+      ? new Date(entry.at).toLocaleString()
+      : undefined;
+  const crowned = rank <= 3;
+
   return (
-    <div className={`gg-lb-row${rank <= 3 ? ` top-${rank}` : ''}`}>
-      <span className="gg-lb-rank">{rank}</span>
+    <div className={`gg-lb-row${crowned ? ` top-${rank}` : ''}`}>
+      <span className="gg-lb-rank" aria-label={`Rank ${rank}`}>
+        <span className="gg-lb-rank-num">{rank}</span>
+        {crowned && <Crown className="gg-lb-crown" size={14} strokeWidth={2.5} aria-hidden />}
+      </span>
       <span className="gg-lb-name" title={entry.name}>
         {entry.name}
       </span>
       <span className="gg-lb-score">{entry.score.toLocaleString()}</span>
+      <time
+        className="gg-lb-date"
+        dateTime={whenFull ? new Date(entry.at).toISOString() : undefined}
+        title={whenFull}
+      >
+        {date}
+      </time>
     </div>
   );
 }

@@ -110,11 +110,43 @@ export function StatsPanel() {
   const lines = useGameStore((s) => s.debugStats.totalLinesCleared);
   const boardPreset = useGameStore((s) => s.boardPreset);
   const currentGravity = useGameStore((s) => s.currentGravity);
+  const fluidMode = useGameStore((s) => s.fluidMode);
   const speed = speedFromLevel(level);
   const panelH = boardPxForPreset(boardPreset);
 
   return (
     <aside className="gg-stats gg-rail" style={{ height: panelH }}>
+      <div className="gg-stat-card gg-stat-mode">
+        <div className="gg-stat-label">Mode</div>
+        <div
+          className={`gg-mode-chip${fluidMode ? ' fluid' : ' solid'}`}
+          title={fluidMode ? 'Fluid mode' : 'Solid mode'}
+        >
+          <span className="gg-mode-chip-icon" aria-hidden>
+            {fluidMode ? (
+              <>
+                <i />
+                <i />
+                <i />
+              </>
+            ) : (
+              <>
+                <i />
+                <i />
+                <i />
+                <i />
+              </>
+            )}
+          </span>
+          <span className="gg-mode-chip-copy">
+            <span className="gg-mode-chip-name">{fluidMode ? 'FLUID' : 'SOLID'}</span>
+            <span className="gg-mode-chip-desc">
+              {fluidMode ? 'Reactive · Free-flowing' : 'Strategic · Grid-based'}
+            </span>
+          </span>
+        </div>
+      </div>
+
       <div className="gg-stat-card">
         <div className="gg-stat-block">
           <div className="gg-stat-label">

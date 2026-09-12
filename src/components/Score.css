@@ -21,7 +21,14 @@
   font-weight: 800;
   font-size: clamp(24px, 2.8vw, 32px);
   letter-spacing: 0.14em;
-  background: linear-gradient(100deg, #7af6ff 0%, #3dff8b 40%, #ffe600 100%);
+  background: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #7af6ff 28%,
+    #e14bff 55%,
+    #3dff8b 78%,
+    #ffe600 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -41,7 +48,7 @@
 }
 
 .gg-hud-btn {
-  border: 1px solid rgba(0, 229, 255, 0.55);
+  border: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.6);
   background: rgba(6, 14, 30, 0.72);
   color: #fff;
   font-size: 10px;
@@ -59,8 +66,8 @@
     background 0.15s ease;
   font-family: var(--font-ui);
   box-shadow:
-    0 0 14px rgba(0, 229, 255, 0.18),
-    inset 0 0 0 1px rgba(0, 229, 255, 0.08);
+    0 0 14px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.2),
+    inset 0 0 0 1px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.1);
   backdrop-filter: blur(10px);
   display: inline-flex;
   align-items: center;
@@ -68,17 +75,17 @@
 }
 
 .gg-hud-btn svg {
-  color: var(--neon-cyan);
+  color: var(--hud-accent, var(--neon-cyan));
   flex-shrink: 0;
 }
 
 .gg-hud-btn:hover,
 .gg-hud-btn[aria-pressed='true'] {
-  border-color: #00e5ff;
+  border-color: var(--hud-accent, #00e5ff);
   background: rgba(8, 22, 44, 0.88);
   box-shadow:
-    0 0 22px rgba(0, 229, 255, 0.35),
-    inset 0 0 0 1px rgba(0, 229, 255, 0.15);
+    0 0 22px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.4),
+    inset 0 0 0 1px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.18);
 }
 
 @media (max-width: 720px) {

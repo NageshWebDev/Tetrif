@@ -78,24 +78,28 @@
 .gg-board {
   position: relative;
   background:
-    radial-gradient(ellipse at 50% 28%, rgba(0, 229, 255, 0.12), transparent 55%),
+    radial-gradient(
+      ellipse at 50% 28%,
+      rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.14),
+      transparent 55%
+    ),
     var(--board);
   border-radius: 16px;
-  border: 2px solid rgba(0, 229, 255, 0.85);
+  border: 2px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.88);
   box-shadow:
-    0 0 0 1px rgba(0, 229, 255, 0.35),
-    0 0 28px rgba(0, 229, 255, 0.45),
-    0 0 64px rgba(0, 229, 255, 0.28),
-    0 0 100px rgba(0, 229, 255, 0.12),
-    inset 0 0 40px rgba(0, 229, 255, 0.08);
+    0 0 0 1px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.35),
+    0 0 28px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.48),
+    0 0 64px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.28),
+    0 0 100px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.12),
+    inset 0 0 40px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.08);
 }
 
 .gg-board.flip-pulse {
   box-shadow:
-    0 0 0 2px rgba(0, 229, 255, 0.95),
-    0 0 48px rgba(0, 229, 255, 0.65),
-    0 0 90px rgba(34, 211, 238, 0.35),
-    inset 0 0 40px rgba(0, 229, 255, 0.16);
+    0 0 0 2px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.95),
+    0 0 48px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.65),
+    0 0 90px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.35),
+    inset 0 0 40px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.16);
 }
 
 .gg-board-wrap.flipping {
@@ -635,8 +639,8 @@
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 0;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 18px rgba(34, 211, 238, 0.85);
+  color: var(--hud-accent, var(--neon-cyan));
+  text-shadow: 0 0 18px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.85);
   line-height: 1;
 }
 

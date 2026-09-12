@@ -24,6 +24,7 @@ const SOFT_FALL_MS = 50;
 export function Game() {
   const appScreen = useGameStore((s) => s.appScreen);
   const phase = useGameStore((s) => s.phase);
+  const fluidMode = useGameStore((s) => s.fluidMode);
   const level = useGameStore((s) => s.level);
   const blitzMode = useGameStore((s) => s.blitzMode);
   const slideActive = useGameStore((s) => s.slideActive);
@@ -202,7 +203,11 @@ export function Game() {
   }
 
   return (
-    <div className="gg-app" data-phase={phase}>
+    <div
+      className="gg-app"
+      data-phase={phase}
+      data-mode={fluidMode ? 'fluid' : 'solid'}
+    >
       <div className="gg-app-fx" aria-hidden>
         <span className="gg-app-fx-block a" />
         <span className="gg-app-fx-block b" />

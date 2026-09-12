@@ -127,10 +127,18 @@
   font-size: 12px;
   text-transform: uppercase;
   margin-bottom: 10px;
-  background: linear-gradient(90deg, var(--pause-cyan), var(--pause-green) 55%, #ffe86a);
+  background: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #7af6ff 28%,
+    #e14bff 55%,
+    #3dff8b 78%,
+    #ffe600 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.35));
 }
 
 .gg-pause-title {

@@ -1,4 +1,17 @@
 .gg-app {
+  /* Solid — logo cyan → mint/lime */
+  --hud-r: 0;
+  --hud-g: 229;
+  --hud-b: 255;
+  --hud-accent: #00e5ff;
+  --hud-accent-2: #3dff8b;
+  --hud-accent-soft: #7af6ff;
+  --neon-cyan: #00e5ff;
+  --accent: #00e5ff;
+  --accent-soft: #7af6ff;
+  --cell-line: rgba(0, 229, 255, 0.2);
+  --panel-border: rgba(0, 229, 255, 0.48);
+
   min-height: 100%;
   height: 100%;
   display: flex;
@@ -14,6 +27,21 @@
   background: #050814;
 }
 
+.gg-app[data-mode='fluid'] {
+  /* Fluid — logo lavender → magenta/pink */
+  --hud-r: 225;
+  --hud-g: 75;
+  --hud-b: 255;
+  --hud-accent: #e14bff;
+  --hud-accent-2: #a78bfa;
+  --hud-accent-soft: #f0abfc;
+  --neon-cyan: #e14bff;
+  --accent: #e14bff;
+  --accent-soft: #f0abfc;
+  --cell-line: rgba(225, 75, 255, 0.22);
+  --panel-border: rgba(225, 75, 255, 0.48);
+}
+
 /* Soft neon atmosphere + perspective floor */
 .gg-app::before {
   content: '';
@@ -21,13 +49,31 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 55% at 50% 28%, rgba(0, 229, 255, 0.1), transparent 58%),
-    radial-gradient(circle at 14% 22%, rgba(225, 75, 255, 0.16), transparent 26%),
-    radial-gradient(circle at 86% 18%, rgba(61, 139, 255, 0.14), transparent 24%),
-    radial-gradient(circle at 78% 70%, rgba(61, 255, 139, 0.1), transparent 28%),
-    radial-gradient(circle at 22% 78%, rgba(255, 138, 26, 0.1), transparent 24%),
+    radial-gradient(
+      ellipse 80% 55% at 50% 28%,
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.12),
+      transparent 58%
+    ),
+    radial-gradient(circle at 14% 22%, rgba(122, 246, 255, 0.14), transparent 26%),
+    radial-gradient(circle at 86% 18%, rgba(61, 255, 139, 0.12), transparent 24%),
+    radial-gradient(circle at 78% 70%, rgba(0, 229, 255, 0.1), transparent 28%),
+    radial-gradient(circle at 22% 78%, rgba(61, 255, 139, 0.08), transparent 24%),
     linear-gradient(180deg, #050814 0%, #07101f 48%, #04060f 100%);
   z-index: 0;
+}
+
+.gg-app[data-mode='fluid']::before {
+  background:
+    radial-gradient(
+      ellipse 80% 55% at 50% 28%,
+      rgba(225, 75, 255, 0.14),
+      transparent 58%
+    ),
+    radial-gradient(circle at 14% 22%, rgba(225, 75, 255, 0.18), transparent 26%),
+    radial-gradient(circle at 86% 18%, rgba(167, 139, 250, 0.16), transparent 24%),
+    radial-gradient(circle at 78% 70%, rgba(122, 246, 255, 0.06), transparent 28%),
+    radial-gradient(circle at 22% 78%, rgba(225, 75, 255, 0.1), transparent 24%),
+    linear-gradient(180deg, #080514 0%, #12081f 48%, #06040f 100%);
 }
 
 .gg-app::after {
@@ -39,20 +85,25 @@
   height: 42%;
   pointer-events: none;
   background:
-    linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.04) 40%, rgba(0, 229, 255, 0.1) 100%),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.04) 40%,
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.12) 100%
+    ),
     repeating-linear-gradient(
       90deg,
       transparent 0,
       transparent 46px,
-      rgba(0, 229, 255, 0.12) 46px,
-      rgba(0, 229, 255, 0.12) 47px
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.14) 46px,
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.14) 47px
     ),
     repeating-linear-gradient(
       0deg,
       transparent 0,
       transparent 46px,
-      rgba(0, 229, 255, 0.1) 46px,
-      rgba(0, 229, 255, 0.1) 47px
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.12) 46px,
+      rgba(var(--hud-r), var(--hud-g), var(--hud-b), 0.12) 47px
     );
   transform: perspective(520px) rotateX(62deg);
   transform-origin: center bottom;
