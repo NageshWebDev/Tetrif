@@ -8,14 +8,14 @@ export function levelFromLines(linesCleared: number): number {
 
 /**
  * Soft-drop / gravity tick interval (ms) by level.
- * Tuned so mid-game feels snappy around ~40–60 lines and hits the floor by ~70–80.
+ * Gentle ramp so mid/high levels stay playable for longer runs.
  * Blitz treats effective level ~+4 and floors a bit harder.
  */
 export function fallMsForLevel(level: number, blitz = false): number {
   const lv = Math.max(1, level) + (blitz ? 4 : 0);
-  const floor = blitz ? 50 : 70;
-  // L1 ≈ 660ms; ~55ms faster each level → floor near L12.
-  return Math.max(floor, Math.round(660 - (lv - 1) * 55));
+  const floor = blitz ? 90 : 120;
+  // L1 ≈ 700ms; ~28ms faster each level → soft floor near L22.
+  return Math.max(floor, Math.round(700 - (lv - 1) * 28));
 }
 
 /** Display speed 1–20 for the HUD (maps from fall interval). */

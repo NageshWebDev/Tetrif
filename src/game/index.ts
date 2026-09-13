@@ -18,3 +18,4 @@ export * from './bomb';
 export * from './flip';
 export * from './slow';
 export * from './pieceGravity';
+export * from './perfectClear';

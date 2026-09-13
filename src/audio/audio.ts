@@ -15,7 +15,8 @@ export type SoundKind =
   | 'highScore'
   | 'locked'
   | 'explode'
-  | 'powerReady';
+  | 'powerReady'
+  | 'perfectClear';
 
 export type GravityFlipDir = 'up' | 'down';
 
@@ -228,6 +229,17 @@ export function playPowerReady(): void {
   schedule(() => tone(990, 0.1, 'sine', 0.035), 110);
 }
 
+/** Perfect clear — celebratory ascending sting. */
+export function playPerfectClear(): void {
+  markMajorClear();
+  tone(523, 0.14, 'triangle', 0.058);
+  tone(659, 0.16, 'sine', 0.052);
+  schedule(() => tone(784, 0.18, 'triangle', 0.055), 70);
+  schedule(() => tone(988, 0.2, 'sine', 0.05), 140);
+  schedule(() => tone(1175, 0.22, 'sine', 0.045), 210);
+  schedule(() => tone(1319, 0.16, 'triangle', 0.038), 290);
+}
+
 /** Directional whoosh: up = ascending, down = descending. */
 export function playGravityFlip(toDir: GravityFlipDir, accent = false): void {
   const gain = accent ? 0.045 : 0.038;
@@ -294,6 +306,9 @@ export function playSound(kind: SoundKind, intensity = 1): void {
       break;
     case 'explode':
       playBomb();
+      break;
+    case 'perfectClear':
+      playPerfectClear();
       break;
   }
 }

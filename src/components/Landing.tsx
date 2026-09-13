@@ -204,12 +204,21 @@ export function Landing() {
           </div>
         </div>
 
-        <div className="gg-landing-visual" aria-hidden>
-          <LandingDemo />
+        <div className="gg-landing-visual">
+          <div className="gg-landing-visual-stack">
+            <div className="gg-landing-demo-wrap" aria-hidden>
+              <LandingDemo />
+            </div>
+            <p className="gg-landing-visual-caption">Same blocks, a whole new challenge.</p>
+          </div>
         </div>
       </div>
 
       <footer className="gg-landing-footer">
+        <p className="gg-landing-feedback">
+          Love the game? I’d love to hear from you.{' '}
+          <a href="mailto:nst321888@gmail.com?subject=TETRIF%20feedback">Send feedback</a>
+        </p>
         <p className="gg-landing-legal">
           © 2026 Nagesh Tomer. Tetrif — personal play only.
           <button type="button" onClick={() => setLegal('privacy')}>

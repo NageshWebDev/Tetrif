@@ -10,12 +10,14 @@ describe('level / speed', () => {
     expect(levelFromLines(18)).toBe(4);
   });
 
-  it('speeds up fall interval with level', () => {
-    expect(fallMsForLevel(1)).toBe(660);
+  it('speeds up fall interval gently with level', () => {
+    expect(fallMsForLevel(1)).toBe(700);
     expect(fallMsForLevel(1)).toBeGreaterThan(fallMsForLevel(5));
-    expect(fallMsForLevel(5)).toBe(440);
-    expect(fallMsForLevel(12)).toBe(70);
-    expect(fallMsForLevel(20)).toBe(70);
+    expect(fallMsForLevel(5)).toBe(588);
+    expect(fallMsForLevel(6)).toBe(560);
+    expect(fallMsForLevel(12)).toBe(392);
+    expect(fallMsForLevel(20)).toBe(168);
+    expect(fallMsForLevel(25)).toBe(120);
   });
 
   it('caps displayed speed', () => {

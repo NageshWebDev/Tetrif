@@ -3,6 +3,7 @@ import {
   playBomb,
   playGravityFlip,
   playLineClear,
+  playPerfectClear,
   playPieceLock,
   playPowerReady,
   playSound,
@@ -46,7 +47,11 @@ import {
   findSpawnOrigin,
   flipGravity,
   formatScoreDelta,
+  fullMeterRewards,
   generatePieceSet,
+  isBoardEmpty,
+  perfectClearBonus,
+  PERFECT_CLEAR_CALLOUT,
   getNextGravityInterval,
   gravityDestinations,
   hardDropOrigin,
@@ -739,7 +744,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         gravityFlash: null,
         gravityPress: null,
       });
-      await runCascadeLoop(packed, packDir, score, epoch);
+      await runCascadeLoop(packed, packDir, score, epoch, n);
       return;
     }
 
@@ -862,6 +867,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     direction: GravityDirection,
     scoreStart: number,
     epoch: number,
+    initialLinesCleared = 0,
   ) => {
     const { animationsEnabled } = get();
     const result = resolveCascadesFromBoard(boardAfterGravity, direction, get().level);
@@ -923,20 +929,45 @@ export const useGameStore = create<GameStore>((set, get) => {
 
     const prev = get().debugStats;
     const totalLinesCleared = prev.totalLinesCleared + result.totalLines;
-    set({
-      score,
-      level: Math.min(99, levelFromLines(totalLinesCleared)),
-      debugStats: {
-        ...prev,
-        totalLinesCleared,
-        totalCascades: prev.totalCascades + Math.max(0, result.cascadeCount - 1),
-      },
-      comboFlash: null,
-      feedback: null,
-    });
+    const level = Math.min(99, levelFromLines(totalLinesCleared));
+    let finalScore = score;
+    const linesThisResolution = initialLinesCleared + result.totalLines;
+    const perfect = isBoardEmpty(board) && linesThisResolution > 0;
+
+    if (perfect) {
+      const bonus = perfectClearBonus(board, level);
+      finalScore += bonus;
+      feedbackSeq += 1;
+      set({
+        score: finalScore,
+        level,
+        debugStats: {
+          ...prev,
+          totalLinesCleared,
+          totalCascades: prev.totalCascades + Math.max(0, result.cascadeCount - 1),
+        },
+        ...fullMeterRewards(),
+        comboFlash: PERFECT_CLEAR_CALLOUT,
+        feedback: { id: feedbackSeq, text: formatScoreDelta(bonus) },
+        boardShake: true,
+      });
+      playPerfectClear();
+    } else {
+      set({
+        score: finalScore,
+        level,
+        debugStats: {
+          ...prev,
+          totalLinesCleared,
+          totalCascades: prev.totalCascades + Math.max(0, result.cascadeCount - 1),
+        },
+        comboFlash: null,
+        feedback: null,
+      });
+    }
 
     if (result.crushed) {
-      endRun(result.board, score, { gravityDoneOnce: true });
+      endRun(result.board, finalScore, { gravityDoneOnce: true });
       return;
     }
 

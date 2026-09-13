@@ -74,6 +74,8 @@ const PAGES: HowPage[] = [
           Fill a full horizontal row of <strong>8 cells</strong> to clear it and score —{' '}
           <strong>100 × level</strong> per line. Cascades after a pack can chain more clears.
           Level rises every <strong>6 lines</strong> cleared, which also speeds up the fall.
+          Clear the <strong>entire board</strong> for a perfect-clear bonus, full meters, and a
+          big score popup.
         </p>
         <p>
           If packing presses blocks into a full vertical wall along gravity, the run ends — that

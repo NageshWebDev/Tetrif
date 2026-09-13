@@ -10,6 +10,7 @@ vi.mock('../audio/audio', () => ({
   playPowerReady: vi.fn(),
   playGravityFlip: vi.fn(),
   playBomb: vi.fn(),
+  playPerfectClear: vi.fn(),
   setMuted: vi.fn(),
   setVolume: vi.fn(),
   getVolume: () => 0.7,
