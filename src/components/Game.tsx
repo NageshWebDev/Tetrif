@@ -10,7 +10,7 @@ import { Pause } from './Pause';
 import { Score } from './Score';
 import { SettingsDialog } from './SettingsDialog';
 import { PlayRail, StatsPanel } from './StatsPanel';
-import { TouchPad } from './TouchPad';
+import { DesktopOnlyNotice, useIsDesktopClient } from './DesktopOnly';
 import './Game.css';
 
 const ARROW_MAP: Record<string, 'up' | 'down' | 'left' | 'right'> = {
@@ -37,6 +37,8 @@ export function Game() {
   const activateBomb = useGameStore((s) => s.activateBomb);
   const activateFlip = useGameStore((s) => s.activateFlip);
   const activateSlow = useGameStore((s) => s.activateSlow);
+  const goToLanding = useGameStore((s) => s.goToLanding);
+  const desktop = useIsDesktopClient();
 
   const [softDrop, setSoftDrop] = useState(false);
   const softKeys = useRef(new Set<string>());
@@ -203,6 +205,17 @@ export function Game() {
     return <Landing />;
   }
 
+  if (!desktop) {
+    return (
+      <div className="gg-app" data-mode={fluidMode ? 'fluid' : 'solid'}>
+        <DesktopOnlyNotice fullscreen />
+        <button type="button" className="gg-desktop-only-back" onClick={goToLanding}>
+          Back to title
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       className="gg-app"
@@ -223,7 +236,6 @@ export function Game() {
           <Board />
           <PlayRail />
         </div>
-        <TouchPad onSoftDropChange={setSoftDrop} />
       </div>
 
       <GameOver />

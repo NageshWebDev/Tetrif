@@ -10,6 +10,7 @@ import {
 } from '../player/profile';
 import { formatChallengeBanner, possessiveName, readChallengeInvite, type ChallengeInvite } from '../player/share';
 import { useGameStore } from '../store/gameStore';
+import { DesktopOnlyNotice, useIsDesktopClient } from './DesktopOnly';
 import { HowTo } from './HowTo';
 import { LandingDemo } from './LandingDemo';
 import { Leaderboard } from './Leaderboard';
@@ -22,6 +23,7 @@ export function Landing() {
   const openSettings = useGameStore((s) => s.openSettings);
   const fluidMode = useGameStore((s) => s.fluidMode);
   const setFluidMode = useGameStore((s) => s.setFluidMode);
+  const desktop = useIsDesktopClient();
   const [howOpen, setHowOpen] = useState(false);
   const [lbOpen, setLbOpen] = useState(false);
   const [legal, setLegal] = useState<LegalKind | null>(null);
@@ -33,11 +35,15 @@ export function Landing() {
   const [challenge, setChallenge] = useState<ChallengeInvite | null>(null);
 
   useEffect(() => {
-    const invite = readChallengeInvite();
-    if (invite) {
+    let cancelled = false;
+    void readChallengeInvite().then((invite) => {
+      if (cancelled || !invite) return;
       setChallenge(invite);
       setFluidMode(invite.mode === 'fluid');
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [setFluidMode]);
 
   useEffect(() => {
@@ -50,6 +56,7 @@ export function Landing() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!desktop) return;
       if (howOpen || legal || lbOpen || naming) return;
       if (useGameStore.getState().settingsOpen) return;
       if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
@@ -59,10 +66,10 @@ export function Landing() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [howOpen, legal, lbOpen, naming, leaving]);
+  }, [desktop, howOpen, legal, lbOpen, naming, leaving]);
 
   const begin = (asFluid: boolean) => {
-    if (leaving) return;
+    if (!desktop || leaving) return;
     if (!isValidName(playerName)) {
       setNaming(true);
       return;
@@ -87,7 +94,7 @@ export function Landing() {
   };
 
   return (
-    <div className={`gg-landing${leaving ? ' leaving' : ''}`}>
+    <div className={`gg-landing${leaving ? ' leaving' : ''}${!desktop ? ' mobile-gate' : ''}`}>
       <div className="gg-landing-atmosphere" aria-hidden>
         <span className="gg-float tint-3" style={{ left: '8%', top: '18%' }} />
         <span className="gg-float tint-1" style={{ left: '78%', top: '12%' }} />
@@ -100,7 +107,7 @@ export function Landing() {
       <div className="gg-landing-shell">
         <div className="gg-landing-copy">
           <h1 className="gg-landing-title">TETRIF</h1>
-          <p className="gg-landing-tagline">You know the blocks. </p>
+          <p className="gg-landing-tagline">You know the blocks.</p>
           <p className="gg-landing-tagline">Not the fall.</p>
           <p className="gg-landing-line">Clear lines. Gravity can flip as you play.</p>
 
@@ -124,7 +131,9 @@ export function Landing() {
             </p>
           ) : null}
 
-          {naming ? (
+          {!desktop ? <DesktopOnlyNotice /> : null}
+
+          {desktop && naming ? (
             <div className="gg-landing-name">
               <label htmlFor="tetrif-name">Display name</label>
               <input
@@ -151,7 +160,9 @@ export function Landing() {
                 CONTINUE →
               </button>
             </div>
-          ) : (
+          ) : null}
+
+          {desktop && !naming ? (
             <div className="gg-landing-cta">
               {playerName ? (
                 <p className="gg-landing-hello">
@@ -214,41 +225,47 @@ export function Landing() {
                 </p>
               </div>
             </div>
-          )}
+          ) : null}
 
-          <div className="gg-landing-actions">
-            <button type="button" className="gg-landing-link" onClick={() => setHowOpen(true)}>
-              <CircleHelp size={14} strokeWidth={2.4} aria-hidden />
-              How to Play
-            </button>
-            <span className="gg-landing-divider" aria-hidden />
-            <button type="button" className="gg-landing-link" onClick={openSettings}>
-              <Settings size={14} strokeWidth={2.4} aria-hidden />
-              Options
-            </button>
-            <span className="gg-landing-divider" aria-hidden />
-            <button type="button" className="gg-landing-link" onClick={() => setLbOpen(true)}>
-              <Trophy size={14} strokeWidth={2.4} aria-hidden />
-              Leaderboard
-            </button>
-          </div>
-        </div>
-
-        <div className="gg-landing-visual">
-          <div className="gg-landing-visual-stack">
-            <div className="gg-landing-demo-wrap" aria-hidden>
-              <LandingDemo />
+          {desktop ? (
+            <div className="gg-landing-actions">
+              <button type="button" className="gg-landing-link" onClick={() => setHowOpen(true)}>
+                <CircleHelp size={14} strokeWidth={2.4} aria-hidden />
+                How to Play
+              </button>
+              <span className="gg-landing-divider" aria-hidden />
+              <button type="button" className="gg-landing-link" onClick={openSettings}>
+                <Settings size={14} strokeWidth={2.4} aria-hidden />
+                Options
+              </button>
+              <span className="gg-landing-divider" aria-hidden />
+              <button type="button" className="gg-landing-link" onClick={() => setLbOpen(true)}>
+                <Trophy size={14} strokeWidth={2.4} aria-hidden />
+                Leaderboard
+              </button>
             </div>
-            <p className="gg-landing-visual-caption">Same blocks, a whole new challenge.</p>
-          </div>
+          ) : null}
         </div>
+
+        {desktop ? (
+          <div className="gg-landing-visual">
+            <div className="gg-landing-visual-stack">
+              <div className="gg-landing-demo-wrap" aria-hidden>
+                <LandingDemo />
+              </div>
+              <p className="gg-landing-visual-caption">Same blocks, a whole new challenge.</p>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <footer className="gg-landing-footer">
-        <p className="gg-landing-feedback">
-          Love the game? I’d love to hear from you.{' '}
-          <a href="mailto:nst321888@gmail.com?subject=TETRIF%20feedback">Send feedback</a>
-        </p>
+        {desktop ? (
+          <p className="gg-landing-feedback">
+            Love the game? I’d love to hear from you.{' '}
+            <a href="mailto:nst321888@gmail.com?subject=TETRIF%20feedback">Send feedback</a>
+          </p>
+        ) : null}
         <p className="gg-landing-legal">
           © 2026 Nagesh Tomer. Tetrif — personal play only.
           <button type="button" onClick={() => setLegal('privacy')}>

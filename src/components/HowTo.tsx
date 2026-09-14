@@ -21,6 +21,10 @@ const PAGES: HowPage[] = [
     body: (
       <>
         <p>
+          Tetrif is <strong>desktop / laptop only</strong> for now — a keyboard is required. It is
+          not available on mobile phones or tablets yet.
+        </p>
+        <p>
           Pieces enter from the edge <em>opposite</em> gravity — from the top when falling{' '}
           <strong>↓</strong>, from the bottom when falling <strong>↑</strong>.
         </p>
@@ -43,8 +47,7 @@ const PAGES: HowPage[] = [
         </p>
         <p>
           <kbd>Z</kbd> and <kbd>X</kbd> rotate. <kbd>Space</kbd> hard-drops as far as possible in
-          the gravity direction, locking at the landing outline. On phones, use the on-screen
-          touch pad.
+          the gravity direction, locking at the landing outline.
         </p>
       </>
     ),
@@ -72,11 +75,12 @@ const PAGES: HowPage[] = [
     body: (
       <>
         <p>
-          Fill a full horizontal row of <strong>8 cells</strong> to clear it and score —{' '}
-          <strong>100 × level</strong> per line. Cascades after a pack can chain more clears.
-          Level rises every <strong>6 lines</strong> cleared, which also speeds up the fall.
-          Clear the <strong>entire board</strong> for a perfect-clear bonus, full meters, and a
-          big score popup.
+          Fill a full row across the board to clear it and score —{' '}
+          <strong>100 × level</strong> per line (Classic is 8 cells wide; Quick and Pro use
+          different widths). Cascades after a pack can chain more clears. Level rises every{' '}
+          <strong>6 lines</strong> cleared, which also speeds up the fall. Clear the{' '}
+          <strong>entire board</strong> for a perfect-clear bonus, full meters, and a big score
+          popup.
         </p>
         <p>
           If packing presses blocks into a full vertical wall along gravity, the run ends — that
@@ -175,6 +179,11 @@ const PAGES: HowPage[] = [
             <kbd>Enter</kbd> — restart on game over
           </li>
         </ul>
+        <p>
+          After Game Over, <strong>Challenge a friend</strong> shares your score, mode, and name.
+          Friends need a <strong>PC or laptop</strong> to play — phones and tablets only show the
+          desktop-only notice for now.
+        </p>
         <p className="gg-how-tagline">You know the blocks. Not the fall.</p>
       </>
     ),
@@ -222,16 +231,20 @@ export function HowTo({ open, onClose }: Props) {
 
   return createPortal(
     <div
-      className="gg-overlay"
+      className="gg-overlay gg-neon-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="gg-how-title"
       onClick={onClose}
     >
       <div
-        className="gg-overlay-card gg-how-card"
+        className="gg-overlay-card gg-neon-card gg-how-card"
         onClick={(e) => e.stopPropagation()}
       >
+        <span className="gg-neon-piece t" aria-hidden />
+        <span className="gg-neon-piece o" aria-hidden />
+        <span className="gg-neon-piece l" aria-hidden />
+        <span className="gg-neon-piece s" aria-hidden />
         <div className="gg-overlay-brand">TETRIF</div>
         <h2 id="gg-how-title" className="gg-overlay-title">
           HOW TO PLAY
@@ -244,7 +257,7 @@ export function HowTo({ open, onClose }: Props) {
         <div className="gg-how-page" key={page}>
           <p className="gg-how-step">{current.step}</p>
           <h3 className="gg-how-page-title">{current.title}</h3>
-          <div className="gg-how-body">{current.body}</div>
+          <div className="gg-how-body gg-theme-scroll">{current.body}</div>
         </div>
 
         <div className="gg-how-dots" role="tablist" aria-label="How to play pages">

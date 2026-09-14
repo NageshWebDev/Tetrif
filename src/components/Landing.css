@@ -744,3 +744,68 @@
     margin-bottom: 22px;
   }
 }
+
+/* Mobile / tablet desktop-gate: clean centered notice (no demo overlap) */
+.gg-landing.mobile-gate {
+  justify-content: space-between;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 48px 22px 28px;
+}
+
+.gg-landing.mobile-gate .gg-landing-shell {
+  grid-template-columns: 1fr;
+  width: min(440px, 100%);
+  flex: 1 1 auto;
+  align-content: center;
+  gap: 0;
+}
+
+.gg-landing.mobile-gate .gg-landing-copy {
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.gg-landing.mobile-gate .gg-landing-title {
+  margin-bottom: 18px;
+  font-size: clamp(48px, 14vw, 72px);
+}
+
+.gg-landing.mobile-gate .gg-landing-tagline {
+  max-width: none;
+  margin: 0 0 6px;
+  font-size: clamp(18px, 4.5vw, 22px);
+}
+
+.gg-landing.mobile-gate .gg-landing-line {
+  margin: 10px 0 28px;
+  max-width: 28ch;
+  text-align: center;
+}
+
+.gg-landing.mobile-gate .gg-landing-challenge {
+  width: 100%;
+  margin: 0 0 20px;
+  text-align: left;
+  animation: none;
+}
+
+.gg-landing.mobile-gate .gg-desktop-only {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.gg-landing.mobile-gate .gg-landing-footer {
+  width: min(440px, 100%);
+  margin-top: 36px;
+  align-items: center;
+  text-align: center;
+}
+
+.gg-landing.mobile-gate .gg-landing-legal {
+  max-width: none;
+}

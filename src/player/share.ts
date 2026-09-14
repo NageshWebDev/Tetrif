@@ -10,6 +10,11 @@ export type ChallengeInvite = {
   player: string | null;
 };
 
+/** Client-side HMAC secret — raises the bar for casual URL edits (not true secrecy). */
+const CHALLENGE_SECRET = 'tetrif-challenge-v1-n3on-gr4v1ty-k3y';
+const CHALLENGE_VERSION = '1';
+const MAX_CHALLENGE_SCORE = 50_000_000;
+
 /** Sam → Sam's, Jess → Jess' */
 export function possessiveName(name: string): string {
   const n = sanitizeName(name);
@@ -17,14 +22,120 @@ export function possessiveName(name: string): string {
   return /s$/i.test(n) ? `${n}'` : `${n}'s`;
 }
 
-export function challengeShareUrl(score: number, mode: ShareMode, player?: string): string {
-  const url = new URL(window.location.origin + window.location.pathname);
-  url.searchParams.set('challenge', String(Math.max(0, Math.floor(score))));
-  url.searchParams.set('mode', mode);
-  const clean = player ? sanitizeName(player) : '';
-  if (clean && isValidName(clean)) {
-    url.searchParams.set('player', clean);
+function bytesToB64url(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function b64urlToBytes(token: string): Uint8Array | null {
+  try {
+    const padded = token.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4));
+    const bin = atob(padded + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
   }
+}
+
+function utf8ToB64url(text: string): string {
+  return bytesToB64url(new TextEncoder().encode(text));
+}
+
+function b64urlToUtf8(token: string): string | null {
+  const bytes = b64urlToBytes(token);
+  if (!bytes) return null;
+  try {
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+async function hmacKey(): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(CHALLENGE_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  );
+}
+
+function buildCanonical(score: number, mode: ShareMode, player: string | null): string {
+  return `${CHALLENGE_VERSION}|${score}|${mode}|${player ?? ''}`;
+}
+
+function parseCanonical(canonical: string): ChallengeInvite | null {
+  const parts = canonical.split('|');
+  if (parts.length !== 4) return null;
+  const [ver, scoreRaw, modeRaw, playerRaw] = parts;
+  if (ver !== CHALLENGE_VERSION) return null;
+  const score = Math.floor(Number(scoreRaw));
+  if (!Number.isFinite(score) || score < 0 || score > MAX_CHALLENGE_SCORE) return null;
+  if (modeRaw !== 'solid' && modeRaw !== 'fluid') return null;
+  const playerClean = playerRaw ? sanitizeName(playerRaw) : '';
+  const player = playerClean && isValidName(playerClean) ? playerClean : null;
+  // Reject if a player was claimed but sanitization emptied it (tamper / garbage)
+  if (playerRaw && !player) return null;
+  return { score, mode: modeRaw, player };
+}
+
+/** Create a signed challenge token for the share URL. */
+export async function signChallengeToken(
+  score: number,
+  mode: ShareMode,
+  player?: string,
+): Promise<string> {
+  const cleanScore = Math.max(0, Math.floor(score));
+  const clean = player ? sanitizeName(player) : '';
+  const playerName = clean && isValidName(clean) ? clean : null;
+  const canonical = buildCanonical(cleanScore, mode, playerName);
+  const key = await hmacKey();
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(canonical));
+  const sig = bytesToB64url(new Uint8Array(sigBuf));
+  return `${utf8ToB64url(canonical)}.${sig}`;
+}
+
+/** Verify a signed challenge token. Returns null if missing, malformed, or forged. */
+export async function verifyChallengeToken(token: string): Promise<ChallengeInvite | null> {
+  const trimmed = token.trim();
+  const dot = trimmed.indexOf('.');
+  if (dot <= 0 || dot === trimmed.length - 1) return null;
+  const payloadB64 = trimmed.slice(0, dot);
+  const sigB64 = trimmed.slice(dot + 1);
+  const canonical = b64urlToUtf8(payloadB64);
+  const sig = b64urlToBytes(sigB64);
+  if (!canonical || !sig) return null;
+
+  const invite = parseCanonical(canonical);
+  if (!invite) return null;
+
+  try {
+    const key = await hmacKey();
+    const ok = await crypto.subtle.verify(
+      'HMAC',
+      key,
+      sig,
+      new TextEncoder().encode(canonical),
+    );
+    return ok ? invite : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function challengeShareUrl(
+  score: number,
+  mode: ShareMode,
+  player?: string,
+): Promise<string> {
+  const url = new URL(window.location.origin + window.location.pathname);
+  const token = await signChallengeToken(score, mode, player);
+  url.searchParams.set('c', token);
   return url.toString();
 }
 
@@ -56,7 +167,7 @@ export async function shareChallenge(
   mode: ShareMode,
   player?: string,
 ): Promise<ShareOutcome> {
-  const link = challengeShareUrl(score, mode, player);
+  const link = await challengeShareUrl(score, mode, player);
   const text = challengeShareText(score, mode, link, player);
   const title = 'Tetrif challenge';
 
@@ -94,19 +205,13 @@ export async function shareChallenge(
   }
 }
 
-/** Read ?challenge=&mode=&player= from the current URL (landing invite). */
-export function readChallengeInvite(): ChallengeInvite | null {
+/** Read signed ?c= from the current URL. Unsigned legacy params are ignored. */
+export async function readChallengeInvite(): Promise<ChallengeInvite | null> {
   try {
     const params = new URLSearchParams(window.location.search);
-    const raw = params.get('challenge');
-    if (!raw) return null;
-    const score = Math.floor(Number(raw));
-    if (!Number.isFinite(score) || score < 1) return null;
-    const mode: ShareMode = params.get('mode') === 'fluid' ? 'fluid' : 'solid';
-    const playerRaw = params.get('player');
-    const playerClean = playerRaw ? sanitizeName(playerRaw) : '';
-    const player = playerClean && isValidName(playerClean) ? playerClean : null;
-    return { score, mode, player };
+    const token = params.get('c');
+    if (!token) return null;
+    return verifyChallengeToken(token);
   } catch {
     return null;
   }

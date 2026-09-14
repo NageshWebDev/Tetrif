@@ -53,11 +53,12 @@ export function Leaderboard({ open, onClose }: Props) {
   const hasRows = !loading && !!board && board.entries.length > 0;
 
   return createPortal(
-    <div className="gg-overlay" role="dialog" aria-modal="true" aria-label="Leaderboard">
+    <div className="gg-overlay gg-neon-overlay" role="dialog" aria-modal="true" aria-label="Leaderboard">
       <div className="gg-lb-card">
-        <span className="gg-lb-deco gg-lb-deco-tl" aria-hidden />
-        <span className="gg-lb-deco gg-lb-deco-bl" aria-hidden />
-        <span className="gg-lb-deco gg-lb-deco-br" aria-hidden />
+        <span className="gg-neon-piece t" aria-hidden />
+        <span className="gg-neon-piece o" aria-hidden />
+        <span className="gg-neon-piece l" aria-hidden />
+        <span className="gg-neon-piece s" aria-hidden />
 
         <button type="button" className="gg-lb-close" onClick={onClose} aria-label="Close">
           <X size={18} strokeWidth={2.4} aria-hidden />
