@@ -8,7 +8,7 @@ const s = (cells: ShapeCells, id: string, name: string, weight: number): PieceDe
 });
 
 /**
- * Classic 7 tetrominoes — every piece is exactly 4 cells.
+ * Classic 7 tetrominoes (4 cells) plus a small L tromino (3 cells).
  * Spawn orientations are fixed; players rotate in play.
  */
 export const PIECE_DEFS: readonly PieceDef[] = [
@@ -88,6 +88,17 @@ export const PIECE_DEFS: readonly PieceDef[] = [
     'J',
     'J',
     10,
+  ),
+  /** Small L tromino — rarer so classic tetrominoes stay the main feel. */
+  s(
+    [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+    ],
+    'L3',
+    'L3',
+    5,
   ),
 ];
 

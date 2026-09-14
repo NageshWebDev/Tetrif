@@ -24,6 +24,21 @@ describe('rotation', () => {
     expect(sorted(cells)).toEqual(sorted(L));
   });
 
+  it('rotates small L3 tromino through a full turn', () => {
+    const L3 = getPieceDef('L3').cells;
+    expect(L3).toHaveLength(3);
+    expect(sorted(rotateCells(L3, 'cw'))).toEqual(
+      sorted([
+        [0, 0],
+        [0, 1],
+        [1, 0],
+      ]),
+    );
+    let cells = L3;
+    for (let i = 0; i < 4; i++) cells = rotateCells(cells, 'cw');
+    expect(sorted(cells)).toEqual(sorted(L3));
+  });
+
   it('turns horizontal I into vertical', () => {
     const h = getPieceDef('I').cells;
     const cw = rotateCells(h, 'cw');
