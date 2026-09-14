@@ -185,10 +185,10 @@
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  gap: clamp(16px, 2.2vh, 28px);
+  gap: clamp(12px, 2vh, 24px);
   flex: 1 1 auto;
   margin-inline: auto;
-  padding: clamp(12px, 2.4vh, 28px) clamp(20px, 4vw, 48px) 36px;
+  padding: clamp(12px, 2.4vh, 28px) clamp(20px, 4vw, 48px) 20px;
   box-sizing: border-box;
   animation: gg-shell-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
   position: relative;

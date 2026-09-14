@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Share2 } from 'lucide-react';
 import {
   ensureProfile,
   isValidName,
@@ -7,6 +8,7 @@ import {
   setPlayerName,
 } from '../player/profile';
 import { submitScore, type SubmitResult } from '../player/leaderboard';
+import { shareChallenge } from '../player/share';
 import { getBoardPreset } from '../game';
 import { useGameStore } from '../store/gameStore';
 import './Overlay.css';
@@ -42,11 +44,13 @@ export function GameOver() {
   >('idle');
   const [submitMsg, setSubmitMsg] = useState('');
   const [nameNeeded, setNameNeeded] = useState(false);
+  const [shareMsg, setShareMsg] = useState('');
   const submittedForScore = useRef<number | null>(null);
 
   useEffect(() => {
     if (phase !== 'gameOver') {
       submittedForScore.current = null;
+      setShareMsg('');
       return;
     }
     let cancelled = false;
@@ -113,6 +117,15 @@ export function GameOver() {
     setSubmitMsg(msg);
   };
 
+  const challengeFriend = async () => {
+    const mode = fluidMode ? 'fluid' : 'solid';
+    const outcome = await shareChallenge(score, mode, name);
+    if (outcome === 'shared') setShareMsg('Shared — good luck to them.');
+    else if (outcome === 'copied') setShareMsg('Challenge copied. Paste it anywhere.');
+    else setShareMsg('Couldn’t share — copy the link from your browser.');
+    window.setTimeout(() => setShareMsg(''), 3200);
+  };
+
   if (phase !== 'gameOver') return null;
 
   const displayBest = Math.max(best, score);
@@ -169,6 +182,13 @@ export function GameOver() {
         ) : null}
 
         {submitMsg ? <p className="gg-go-status">{submitMsg}</p> : null}
+
+        <p className="gg-go-challenge">Think you can beat me?</p>
+        <button type="button" className="gg-go-btn share" onClick={() => void challengeFriend()}>
+          <Share2 size={15} strokeWidth={2.5} aria-hidden />
+          CHALLENGE A FRIEND
+        </button>
+        {shareMsg ? <p className="gg-go-share-status">{shareMsg}</p> : null}
 
         <button type="button" className="gg-go-btn primary" onClick={restart}>
           RESTART <span aria-hidden>→</span>

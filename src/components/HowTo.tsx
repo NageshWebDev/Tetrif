@@ -43,7 +43,8 @@ const PAGES: HowPage[] = [
         </p>
         <p>
           <kbd>Z</kbd> and <kbd>X</kbd> rotate. <kbd>Space</kbd> hard-drops as far as possible in
-          the gravity direction, locking at the landing outline.
+          the gravity direction, locking at the landing outline. On phones, use the on-screen
+          touch pad.
         </p>
       </>
     ),

@@ -10,6 +10,7 @@ import { Pause } from './Pause';
 import { Score } from './Score';
 import { SettingsDialog } from './SettingsDialog';
 import { PlayRail, StatsPanel } from './StatsPanel';
+import { TouchPad } from './TouchPad';
 import './Game.css';
 
 const ARROW_MAP: Record<string, 'up' | 'down' | 'left' | 'right'> = {
@@ -222,6 +223,7 @@ export function Game() {
           <Board />
           <PlayRail />
         </div>
+        <TouchPad onSoftDropChange={setSoftDrop} />
       </div>
 
       <GameOver />

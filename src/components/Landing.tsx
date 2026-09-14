@@ -8,6 +8,7 @@ import {
   NAME_MAX,
   setPlayerName,
 } from '../player/profile';
+import { formatChallengeBanner, possessiveName, readChallengeInvite, type ChallengeInvite } from '../player/share';
 import { useGameStore } from '../store/gameStore';
 import { HowTo } from './HowTo';
 import { LandingDemo } from './LandingDemo';
@@ -29,6 +30,15 @@ export function Landing() {
   const [nameDraft, setNameDraft] = useState(() => loadProfile()?.name ?? '');
   const [nameError, setNameError] = useState('');
   const [naming, setNaming] = useState(() => !isValidName(loadProfile()?.name ?? ''));
+  const [challenge, setChallenge] = useState<ChallengeInvite | null>(null);
+
+  useEffect(() => {
+    const invite = readChallengeInvite();
+    if (invite) {
+      setChallenge(invite);
+      setFluidMode(invite.mode === 'fluid');
+    }
+  }, [setFluidMode]);
 
   useEffect(() => {
     void ensureProfile().then((p) => {
@@ -93,6 +103,26 @@ export function Landing() {
           <p className="gg-landing-tagline">You know the blocks. </p>
           <p className="gg-landing-tagline">Not the fall.</p>
           <p className="gg-landing-line">Clear lines. Gravity can flip as you play.</p>
+
+          {challenge ? (
+            <p className="gg-landing-challenge">
+              {challenge.player ? (
+                <>
+                  Beat <strong>{possessiveName(challenge.player)}</strong>{' '}
+                  <strong className="gg-landing-challenge-score">
+                    {challenge.score.toLocaleString()}
+                  </strong>{' '}
+                  score in{' '}
+                  <strong className="gg-landing-challenge-mode">
+                    {challenge.mode === 'fluid' ? 'Fluid' : 'Solid'}
+                  </strong>{' '}
+                  mode.
+                </>
+              ) : (
+                formatChallengeBanner(challenge)
+              )}
+            </p>
+          ) : null}
 
           {naming ? (
             <div className="gg-landing-name">

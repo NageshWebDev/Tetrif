@@ -132,6 +132,8 @@
 .gg-go-as,
 .gg-go-name,
 .gg-go-status,
+.gg-go-challenge,
+.gg-go-share-status,
 .gg-go-btn,
 .gg-go-hint {
   position: relative;
@@ -306,6 +308,7 @@
 }
 
 .gg-go-btn.primary {
+  margin-top: 10px;
   background: linear-gradient(100deg, #3dff8b 0%, #7a5cff 52%, #e14bff 100%);
   color: #061018;
   box-shadow:
@@ -316,6 +319,36 @@
 .gg-go-btn.primary:hover {
   transform: translateY(-1px);
   filter: brightness(1.05);
+}
+
+.gg-go-challenge {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: rgba(241, 245, 249, 0.88);
+}
+
+.gg-go-btn.share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(6, 14, 28, 0.9);
+  color: #7af6ff;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 229, 255, 0.55);
+}
+
+.gg-go-btn.share:hover {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(0, 229, 255, 0.9),
+    0 0 18px rgba(0, 229, 255, 0.28);
+  color: #fff;
+}
+
+.gg-go-share-status {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--accent-soft, #7af6ff);
 }
 
 .gg-go-btn.ghost {

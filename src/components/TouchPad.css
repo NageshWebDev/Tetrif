@@ -1,0 +1,93 @@
+.gg-touch {
+  position: relative;
+  z-index: 2;
+  width: min(420px, 100%);
+  margin: 0 auto;
+  padding: 4px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gg-touch-row {
+  display: grid;
+  gap: 8px;
+}
+
+.gg-touch-row.move,
+.gg-touch-row.actions,
+.gg-touch-row.powers {
+  grid-template-columns: 1fr 1.15fr 1fr;
+}
+
+.gg-touch-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.45);
+  background: rgba(6, 14, 28, 0.82);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.12);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gg-touch-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  filter: brightness(1.12);
+}
+
+.gg-touch-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.gg-touch-btn.soft {
+  border-color: rgba(0, 229, 255, 0.65);
+  color: #7af6ff;
+}
+
+.gg-touch-btn.hard {
+  border-color: rgba(61, 255, 139, 0.7);
+  background: linear-gradient(180deg, rgba(61, 255, 139, 0.18), rgba(6, 14, 28, 0.85));
+  color: #3dff8b;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.gg-touch-btn.power.ready {
+  box-shadow: 0 0 16px rgba(var(--hud-r, 0), var(--hud-g, 229), var(--hud-b, 255), 0.35);
+}
+
+.gg-touch-btn.power.bomb.ready {
+  border-color: rgba(255, 140, 66, 0.85);
+  color: #ffb070;
+}
+
+.gg-touch-btn.power.flip.ready {
+  border-color: rgba(225, 75, 255, 0.85);
+  color: #f0abfc;
+}
+
+.gg-touch-btn.power.slow.ready {
+  border-color: rgba(122, 246, 255, 0.85);
+  color: #7af6ff;
+}
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .gg-touch {
+    display: none;
+  }
+}
