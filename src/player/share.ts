@@ -116,10 +116,11 @@ export async function verifyChallengeToken(token: string): Promise<ChallengeInvi
 
   try {
     const key = await hmacKey();
+    const sigBytes = Uint8Array.from(sig);
     const ok = await crypto.subtle.verify(
       'HMAC',
       key,
-      sig,
+      sigBytes,
       new TextEncoder().encode(canonical),
     );
     return ok ? invite : null;
