@@ -18,6 +18,11 @@ vi.mock('../audio/audio', () => ({
   isMuted: () => false,
 }));
 
+vi.mock('../audio/music', () => ({
+  unlockMusic: vi.fn(),
+  syncMusic: vi.fn(),
+}));
+
 import { useGameStore } from '../store/gameStore';
 
 async function waitForPhase(phases: string[], timeoutMs = 5000): Promise<string> {

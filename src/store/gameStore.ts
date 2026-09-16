@@ -11,6 +11,7 @@ import {
   setVolume as setAudioVolume,
   unlockAudio,
 } from '../audio/audio';
+import { syncMusic } from '../audio/music';
 import {
   addBombCharge,
   addFlipCharge,
@@ -87,11 +88,13 @@ import {
 
 const MUTE_KEY = 'gravity-grid-muted';
 const VOLUME_KEY = 'tetrif-sfx-volume';
+const MUSIC_VOLUME_KEY = 'tetrif-music-volume';
 const PRESET_KEY = 'tetrif-board-preset';
 const GRID_KEY = 'gravity-grid-size';
 const FLUID_KEY = 'gravity-grid-fluid';
 const BLITZ_KEY = 'gravity-grid-blitz';
 const DEFAULT_SFX_VOLUME = 0.7;
+const DEFAULT_MUSIC_VOLUME = 0.45;
 
 let turnEpoch = 0;
 /** Slightly stronger gravity whoosh when Flip power triggers the flip. */
@@ -143,6 +146,26 @@ function loadSfxVolume(): number {
 function saveSfxVolume(v: number): void {
   try {
     localStorage.setItem(VOLUME_KEY, String(v));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadMusicVolume(): number {
+  try {
+    const raw = localStorage.getItem(MUSIC_VOLUME_KEY);
+    if (raw == null) return DEFAULT_MUSIC_VOLUME;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return DEFAULT_MUSIC_VOLUME;
+    return Math.max(0, Math.min(1, n));
+  } catch {
+    return DEFAULT_MUSIC_VOLUME;
+  }
+}
+
+function saveMusicVolume(v: number): void {
+  try {
+    localStorage.setItem(MUSIC_VOLUME_KEY, String(v));
   } catch {
     /* ignore */
   }
@@ -342,6 +365,8 @@ type GameStore = {
   muted: boolean;
   /** SFX volume 0–1 (persisted). Mute overrides playback independently. */
   sfxVolume: number;
+  /** Music volume 0–1 (persisted). Mute overrides playback independently. */
+  musicVolume: number;
   animationsEnabled: boolean;
   taughtCrush: boolean;
   taughtPlace: boolean;
@@ -377,6 +402,7 @@ type GameStore = {
   rotateGravity: () => void;
   toggleMute: () => void;
   setSfxVolume: (volume: number) => void;
+  setMusicVolume: (volume: number) => void;
   togglePause: () => void;
   /** Pause (if needed) and open the options dialog. */
   openSettings: () => void;
@@ -457,6 +483,24 @@ async function wait(ms: number): Promise<void> {
 }
 
 export const useGameStore = create<GameStore>((set, get) => {
+  const pushMusic = () => {
+    const s = get();
+    const payload = {
+      mode: s.fluidMode ? ('fluid' as const) : ('solid' as const),
+      volume: s.musicVolume,
+      muted: s.muted,
+    };
+    if (s.appScreen !== 'game' || s.phase === 'gameOver') {
+      syncMusic({ ...payload, status: 'stop' });
+      return;
+    }
+    if (s.phase === 'paused' || s.phase === 'resuming') {
+      syncMusic({ ...payload, status: 'pause' });
+      return;
+    }
+    syncMusic({ ...payload, status: 'play' });
+  };
+
   const endRun = (board: Board, score: number, extra: Record<string, unknown> = {}) => {
     const state = get();
     const best = Math.max(state.best, score);
@@ -484,6 +528,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       manualFlipQueued: false,
       ...extra,
     });
+    pushMusic();
   };
 
   /**
@@ -1010,6 +1055,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     gravityPress: null,
     muted: false,
     sfxVolume: DEFAULT_SFX_VOLUME,
+    musicVolume: loadMusicVolume(),
     animationsEnabled: true,
     taughtCrush: true,
     taughtPlace: true,
@@ -1031,6 +1077,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       turnEpoch += 1;
       const muted = loadMuted();
       const sfxVolume = loadSfxVolume();
+      const musicVolume = loadMusicVolume();
       setAudioMuted(muted);
       setAudioVolume(sfxVolume);
       const boardPreset = get().boardPreset || loadBoardPreset();
@@ -1081,6 +1128,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         gravityPress: null,
         muted,
         sfxVolume,
+        musicVolume,
         taughtCrush: true,
         taughtPlace: true,
         gravityDoneOnce: false,
@@ -1125,6 +1173,7 @@ export const useGameStore = create<GameStore>((set, get) => {
       } else {
         spawn();
       }
+      pushMusic();
     },
 
     startGame: () => {
@@ -1164,6 +1213,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         gravityFlash: null,
         gravityPress: null,
       });
+      pushMusic();
     },
 
     dropNextPiece: () => spawnActivePiece(),
@@ -1440,6 +1490,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         /* ignore */
       }
       set({ muted });
+      pushMusic();
     },
 
     setSfxVolume: (volume) => {
@@ -1447,6 +1498,13 @@ export const useGameStore = create<GameStore>((set, get) => {
       setAudioVolume(sfxVolume);
       saveSfxVolume(sfxVolume);
       set({ sfxVolume });
+    },
+
+    setMusicVolume: (volume) => {
+      const musicVolume = Math.max(0, Math.min(1, volume));
+      saveMusicVolume(musicVolume);
+      set({ musicVolume });
+      pushMusic();
     },
 
     togglePause: () => {
@@ -1469,6 +1527,7 @@ export const useGameStore = create<GameStore>((set, get) => {
           phase: 'paused',
           resumeCountdown: null,
         });
+        pushMusic();
         return;
       }
 
@@ -1484,6 +1543,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         bombBoundaryEndsAt: bombLeft != null ? Date.now() + bombLeft : null,
         resumeCountdown: null,
       });
+      pushMusic();
     },
 
     openSettings: () => {
@@ -1501,6 +1561,7 @@ export const useGameStore = create<GameStore>((set, get) => {
           resumeCountdown: null,
           settingsOpen: true,
         });
+        pushMusic();
         return;
       }
 
@@ -1521,6 +1582,7 @@ export const useGameStore = create<GameStore>((set, get) => {
         resumeCountdown: null,
         settingsOpen: true,
       });
+      pushMusic();
     },
 
     closeSettings: (andResume = false) => {
@@ -1567,8 +1629,10 @@ export const useGameStore = create<GameStore>((set, get) => {
       ) {
         if (!spawnActivePiece()) {
           endRun(get().board, get().score, { gravityDoneOnce: true });
+          return;
         }
       }
+      pushMusic();
     },
 
     tickResumeCountdown: () => {
@@ -1595,11 +1659,13 @@ export const useGameStore = create<GameStore>((set, get) => {
       const next = !get().fluidMode;
       saveFlag(FLUID_KEY, next);
       set({ fluidMode: next });
+      pushMusic();
     },
 
     setFluidMode: (fluid) => {
       saveFlag(FLUID_KEY, fluid);
       set({ fluidMode: fluid });
+      pushMusic();
     },
 
     toggleBlitzMode: () => {

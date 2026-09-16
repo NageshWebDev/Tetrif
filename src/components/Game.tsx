@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { unlockAudio } from '../audio/audio';
+import { unlockMusic } from '../audio/music';
 import { effectiveFallMs, fallMsForLevel } from '../game';
 import { useGameStore } from '../store/gameStore';
 import { Board } from './Board';
@@ -78,6 +79,16 @@ export function Game() {
 
     const onKeyDown = (e: KeyboardEvent) => {
       unlockAudio();
+      const state = useGameStore.getState();
+      if (
+        state.appScreen === 'game' &&
+        state.phase !== 'paused' &&
+        state.phase !== 'resuming' &&
+        state.phase !== 'gameOver' &&
+        !state.settingsOpen
+      ) {
+        unlockMusic(state.fluidMode ? 'fluid' : 'solid');
+      }
 
       if (e.key === 'Escape') {
         if (e.repeat) return;
@@ -86,7 +97,6 @@ export function Game() {
         return;
       }
 
-      const state = useGameStore.getState();
       if (state.settingsOpen || state.phase === 'paused' || state.phase === 'resuming') {
         return;
       }

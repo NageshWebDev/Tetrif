@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CircleHelp, Settings, Trophy } from 'lucide-react';
 import { unlockAudio } from '../audio/audio';
+import { unlockMusic } from '../audio/music';
 import {
   ensureProfile,
   isValidName,
@@ -76,6 +77,7 @@ export function Landing() {
     }
     setFluidMode(asFluid);
     unlockAudio();
+    unlockMusic(asFluid ? 'fluid' : 'solid');
     setLeaving(true);
     window.setTimeout(() => {
       startGame();
@@ -274,6 +276,10 @@ export function Landing() {
           <span aria-hidden>·</span>
           <button type="button" onClick={() => setLegal('terms')}>
             Terms
+          </button>
+          <span aria-hidden>·</span>
+          <button type="button" onClick={() => setLegal('music')}>
+            Music
           </button>
         </p>
       </footer>

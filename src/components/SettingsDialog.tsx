@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
-import { Droplets, Grid3X3, Volume2, Zap } from 'lucide-react';
+import { Droplets, Grid3X3, Music, Volume2, Zap } from 'lucide-react';
 import {
   BOARD_PRESET_IDS,
   BOARD_PRESETS,
@@ -8,6 +8,7 @@ import {
   type BoardPresetId,
 } from '../game';
 import { unlockAudio } from '../audio/audio';
+import { unlockMusic } from '../audio/music';
 import { useGameStore } from '../store/gameStore';
 import './Overlay.css';
 import './SettingsDialog.css';
@@ -51,11 +52,13 @@ export function GameSettingsForm() {
   const blitzMode = useGameStore((s) => s.blitzMode);
   const muted = useGameStore((s) => s.muted);
   const sfxVolume = useGameStore((s) => s.sfxVolume);
+  const musicVolume = useGameStore((s) => s.musicVolume);
   const setBoardPreset = useGameStore((s) => s.setBoardPreset);
   const toggleFluidMode = useGameStore((s) => s.toggleFluidMode);
   const toggleBlitzMode = useGameStore((s) => s.toggleBlitzMode);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const setSfxVolume = useGameStore((s) => s.setSfxVolume);
+  const setMusicVolume = useGameStore((s) => s.setMusicVolume);
 
   return (
     <div className={`gg-settings-form${blitzMode ? ' blitz' : ''}`}>
@@ -157,6 +160,38 @@ export function GameSettingsForm() {
             />
             <span className={`gg-setting-volume-pct${muted ? ' muted' : ''}`} aria-hidden>
               {Math.round(sfxVolume * 100)}%
+            </span>
+          </div>
+        </SettingRow>
+
+        <SettingRow
+          icon={<Music size={12} strokeWidth={2.4} aria-hidden />}
+          label="Music"
+          hint={muted ? 'Muted with SFX' : 'Background loop'}
+          wide
+        >
+          <div className="gg-setting-sfx">
+            <input
+              type="range"
+              className="gg-setting-volume"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(musicVolume * 100)}
+              disabled={muted}
+              aria-label="Music volume"
+              onPointerDown={() => {
+                unlockAudio();
+                unlockMusic(fluidMode ? 'fluid' : 'solid');
+              }}
+              onChange={(e) => {
+                unlockAudio();
+                unlockMusic(fluidMode ? 'fluid' : 'solid');
+                setMusicVolume(Number(e.target.value) / 100);
+              }}
+            />
+            <span className={`gg-setting-volume-pct${muted ? ' muted' : ''}`} aria-hidden>
+              {Math.round(musicVolume * 100)}%
             </span>
           </div>
         </SettingRow>

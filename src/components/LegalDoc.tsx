@@ -3,14 +3,14 @@ import { createPortal } from 'react-dom';
 import './LegalDoc.css';
 import './Overlay.css';
 
-export type LegalKind = 'privacy' | 'terms';
+export type LegalKind = 'privacy' | 'terms' | 'music';
 
 type Props = {
   kind: LegalKind | null;
   onClose: () => void;
 };
 
-const UPDATED = '14 September 2026';
+const UPDATED = '16 September 2026';
 const OWNER = 'Nagesh Tomer';
 const CONTACT_EMAIL = 'nst321888@gmail.com';
 const CONTACT = `Questions or feedback: ${CONTACT_EMAIL}`;
@@ -74,7 +74,7 @@ const TERMS = {
     },
     {
       heading: 'Ownership',
-      body: `Tetrif, including its name, code, visuals, text, and audio, is owned by ${OWNER}. All rights reserved.`,
+      body: `Tetrif, including its name, code, visuals, text, and original sound effects, is owned by ${OWNER}. All rights reserved. Licensed third-party music is credited on the Music page and remains owned by its respective artists.`,
     },
     {
       heading: 'License',
@@ -107,6 +107,28 @@ const TERMS = {
   ],
 };
 
+const MUSIC = {
+  title: 'Music',
+  sections: [
+    {
+      heading: 'Third-party tracks',
+      body: 'Gameplay sound effects in Tetrif are original. The two background loops are third-party tracks from the Free Music Archive, used under their stated licenses. You must keep this credit if you share or redistribute those recordings.',
+    },
+    {
+      heading: 'Fluid mode',
+      body: '“Neon Snap With Bright Punchy Groove” by Alex Morgan. Source: Free Music Archive. License: Creative Commons Attribution (CC BY). Personal and commercial use allowed, with credit to the song title, artist, source, and license.',
+    },
+    {
+      heading: 'Solid mode',
+      body: '“Onedaneira - Hidden Dimension” by SUB8ION. Source: Free Music Archive. License: Creative Commons Attribution-NonCommercial-NoDerivatives (CC BY-NC-ND). Personal use allowed. Not for video, YouTube, Instagram, Facebook, podcast, or other derivative works. Commercial use is not allowed.',
+    },
+    {
+      heading: 'Contact',
+      body: CONTACT,
+    },
+  ],
+};
+
 export function LegalDoc({ kind, onClose }: Props) {
   useEffect(() => {
     if (!kind) return;
@@ -122,7 +144,7 @@ export function LegalDoc({ kind, onClose }: Props) {
 
   if (!kind) return null;
 
-  const doc = kind === 'privacy' ? PRIVACY : TERMS;
+  const doc = kind === 'privacy' ? PRIVACY : kind === 'terms' ? TERMS : MUSIC;
 
   return createPortal(
     <div

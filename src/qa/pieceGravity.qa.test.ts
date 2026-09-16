@@ -15,6 +15,11 @@ vi.mock('../audio/audio', () => ({
   isMuted: () => false,
 }));
 
+vi.mock('../audio/music', () => ({
+  unlockMusic: vi.fn(),
+  syncMusic: vi.fn(),
+}));
+
 import { createBoard, createBlock } from '../game/board';
 import {
   getNextGravityInterval,
